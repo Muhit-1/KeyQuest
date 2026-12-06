@@ -25,7 +25,7 @@ KeyQuest is a static, client-side app: no backend, no database, no environment v
 - [ ] HTTPS is enforced in production
 
 ### Dependencies & Code Quality
-- [ ] `npm audit` output has been reviewed (the current advisories come from react-scripts' build-time tree and are not shipped to the browser)
+- [ ] `npm audit` reports no moderate or higher advisories
 - [ ] ESLint passes without warnings
 - [ ] No unused dependencies in package.json
 - [ ] Dependabot is configured for automatic updates

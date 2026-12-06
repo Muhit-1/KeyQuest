@@ -1,31 +1,89 @@
 import React from 'react';
+import Button from './Button';
+import Icon from './Icon';
 import { TEXTS } from '../constants/texts';
+import { END } from '../game/reducer';
+import { useCountUp } from '../hooks/useCountUp';
+import { dayKey } from '../game/rng';
+import { buildShareText, renderShareCard, downloadBlob, shareResult } from '../utils/share';
 
-const OverScreen = ({ score, wordsCleared, headline, isNewBest, onSave, onPlayAgain, onMenu }) => (
-  <main className="stage">
-    <div className="over rise">
-      <p className="eyebrow">{TEXTS.RUN_COMPLETE}</p>
-      <h2>{headline}</h2>
-      <div className="big">{score.toLocaleString()}</div>
-      <p>
-        points from {wordsCleared} {wordsCleared === 1 ? 'word' : 'words'}
-      </p>
+const HEADLINES = {
+  [END.TIME]: TEXTS.OVER_TIME_UP,
+  [END.LIVES]: TEXTS.OVER_OUT_OF_LIVES,
+  [END.CLEARED]: TEXTS.OVER_ALL_CLEAR
+};
 
-      {isNewBest && <div className="badge">★ {TEXTS.NEW_HIGH_SCORE}</div>}
+const OverScreen = ({ result, records, saved, onSave, onPlayAgain, onMenu, notify }) => {
+  const shownScore = useCountUp(result.score, 900);
+  const isDaily = result.mode === 'daily';
+  const streak = records?.daily?.streak ?? 0;
+  const today = dayKey();
+  const riddlesTotal = result.riddlesSolved + result.riddlesMissed;
 
-      <div className="over__acts">
-        <button type="button" className="start start--sm" onClick={onPlayAgain}>
-          {TEXTS.PLAY_AGAIN_BUTTON}
-        </button>
-        <button type="button" className="btn btn--solid" onClick={onSave}>
-          {TEXTS.SAVE_SCORE_BUTTON}
-        </button>
-        <button type="button" className="btn" onClick={onMenu}>
-          {TEXTS.BACK_TO_MENU_BUTTON}
-        </button>
+  const handleShare = async () => {
+    const text = buildShareText(result, today, streak);
+    const card = await renderShareCard(result, today, streak);
+    const outcome = await shareResult(text, card);
+    if (outcome === 'copied') notify('Result copied. Paste it anywhere.');
+    else if (outcome === 'shared') notify('Shared.');
+    else notify('Sharing is not available here.');
+  };
+
+  const handleCard = async () => {
+    const blob = await renderShareCard(result, today, streak);
+    if (!blob) {
+      notify('Could not create the card in this browser.');
+      return;
+    }
+    downloadBlob(blob, `keyquest-${today}.png`);
+    notify('Result card downloaded.');
+  };
+
+  const stats = [
+    ['Words', result.wordsCleared],
+    ['WPM', result.wpm],
+    ['Accuracy', `${result.accuracy}%`],
+    ['Best combo', result.bestStreak],
+    ['Riddles', `${result.riddlesSolved}/${riddlesTotal}`],
+    ['Rounds', result.rounds]
+  ];
+
+  return (
+    <main className="stage">
+      <div className="over rise">
+        <p className="eyebrow">{isDaily ? TEXTS.DAILY_COMPLETE : TEXTS.RUN_COMPLETE}</p>
+        <h2>{HEADLINES[result.reason] || TEXTS.OVER_TIME_UP}</h2>
+        <div className="big" aria-label={`${result.score} points`}>{shownScore.toLocaleString()}</div>
+        <p className="over__sub">points</p>
+
+        <div className="badges">
+          {records?.isNewBest && <span className="badge"><Icon name="star" size={13} /> {TEXTS.NEW_HIGH_SCORE}</span>}
+          {records?.isNewBestWpm && <span className="badge"><Icon name="bolt" size={13} /> {TEXTS.NEW_BEST_WPM}</span>}
+          {isDaily && streak > 0 && (
+            <span className="badge badge--hot"><Icon name="flame" size={13} /> {streak} day streak</span>
+          )}
+        </div>
+
+        <dl className="stats-grid">
+          {stats.map(([name, value]) => (
+            <div key={name}><dd>{value}</dd><dt>{name}</dt></div>
+          ))}
+        </dl>
+
+        <div className="over__acts">
+          <Button variant="primary" size="lg" onClick={onPlayAgain} data-autofocus>{TEXTS.PLAY_AGAIN_BUTTON}</Button>
+        </div>
+        <div className="over__acts over__acts--row">
+          <Button variant="secondary" icon={saved ? 'check' : 'trophy'} onClick={onSave} disabled={saved}>
+            {saved ? TEXTS.SAVED_BUTTON : TEXTS.SAVE_SCORE_BUTTON}
+          </Button>
+          <Button variant="secondary" icon="share" onClick={handleShare}>{TEXTS.SHARE_BUTTON}</Button>
+          <Button variant="secondary" icon="download" onClick={handleCard}>{TEXTS.CARD_BUTTON}</Button>
+          <Button variant="quiet" onClick={onMenu}>{TEXTS.BACK_TO_MENU_BUTTON}</Button>
+        </div>
       </div>
-    </div>
-  </main>
-);
+    </main>
+  );
+};
 
 export default OverScreen;

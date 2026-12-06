@@ -1,522 +1,763 @@
 {
   "riddles": [
-   
-   {
-      "id": 3,
-      "words": [
-        "Ross", "Monica", "Chandler", "Rachel", "Joey",
-        "Phoebe", "Marcel", "Janice", "Gunther", "Carol",
-        "Emily", "Mike"
-      ],
-      "question": "These names form a giant web of relationships, cameos, and recurring chaos. Which TV series connects them all?",
-      "options": ["Friends", "Seinfeld", "Cheers", "WillAndGrace"],
-      "correctAnswer": 0,
-      "theme": "Friends"
-    },
-    {
-      "id": 6,
-      "words": [
-        "Heisenberg", "Blue", "LosPollos",
-        "Fly", "TreadLightly", "Saul", "Hank",
-        "Tuco", "Pollos", "Jane", "Gus", "Cartel"
-      ],
-      "question": "These cryptic words link to a dark empire of chemistry and crime. Which series?",
-      "options": ["BreakingBad", "Narcos", "BetterCallSaul", "Ozark"],
-      "correctAnswer": 0,
-      "theme": "BreakingBad"
-    },
-    {
-      "id": 8,
-      "words": [
-        "Fly", "Ricincigarette", "Bell", "Pinkman",
-        "LosPollos", "Hank", "Desert", "Cartel",
-        "Gus", "Tuco", "Blue"
-      ],
-      "question": "One silent episode revolved around a single word in this list. Which series is being referenced?",
-      "options": ["BreakingBad", "Dexter", "Ozark", "TrueDetective"],
-      "correctAnswer": 0,
-      "theme": "BreakingBad"
-    },
-    {
-      "id": 9,
-      "words": [
-        "Pinkman", "Ricincigarette",
-        "TreadLightly", "Blue", "Tuco", "Saul", "Fly",
-        "Gus", "Bell", "Skyler", "RV", "Cousins"
-      ],
-      "question": "These names and hints point to a saga of desert secrets, chemistry, and crime. Which TV show?",
-      "options": ["BreakingBad", "BetterCallSaul", "Fargo", "Narcos"],
-      "correctAnswer": 0,
-      "theme": "BreakingBad"
-    },
-    {
-      "id": 12,
-      "words": [
-        "PrisonMike", "Scranton", "Dundie", "Pam", "Jim",
-        "Dwight", "Michael",
-        "Beets", "Stanley", "Meredith", "Toby", "Jan"
-      ],
-      "question": "One clue here is a bizarre alter ego of the world’s worst boss. Which show unites the rest?",
-      "options": ["TheOffice", "Community", "Archer", "ParksAndRec"],
-      "correctAnswer": 0,
-      "theme": "TheOffice"
-    },
-    {
-      "id": 15,
-      "words": [
-        "Dundie", "Michael", "Pam", "Jim", "Dwight",
-        "Beets", "Creed",
-        "Angela", "Meredith", "Stanley", "Jan", "Toby"
-      ],
-      "question": "All these one-word clues define one of the most iconic mockumentary sitcoms. Which show?",
-      "options": ["TheOffice", "Brooklyn99", "Community", "ModernFamily"],
-      "correctAnswer": 0,
-      "theme": "TheOffice"
-    },
-    {
-      "id": 17,
-      "words": [
-        "Frieza", "Cell", "MajinBuu", "Broly", "Raditz",
-        "Saiyan", "Goku", "Vegeta", "Kamehameha", "Fusion",
-        "Namek", "Krillin"
-      ],
-      "question": "These foes and allies shaped one of the most iconic anime sagas. Which series?",
-      "options": ["DragonBallZ", "Naruto", "Bleach", "AttackOnTitan"],
-      "correctAnswer": 0,
-      "theme": "DragonBallZ"
-    },
-    {
-      "id": 19,
-      "words": [
-        "Goku", "Vegeta", "Krillin", "Piccolo", "Gohan",
-        "Frieza", "Cell", "MajinBuu", "Raditz", "Yamcha",
-        "Tien", "Bulma", "Chichi", "Trunks", "Goten"
-      ],
-      "question": "These names link a legendary martial arts saga spanning galaxies. Which show?",
-      "options": ["DragonBallZ", "OnePiece", "Naruto", "Bleach"],
-      "correctAnswer": 0,
-      "theme": "DragonBallZ"
-    },
-
-
-    {
-      "id": 24,
-      "words": [
-        "Titan", "Eren", "Mikasa", "Armin", "Levi",
-        "Historia", "Ymir", "Reiner",
-        "BeastTitan", "Zeke", "SurveyCorps", "ODM"
-      ],
-      "question": "These words point to humanity’s struggle against monstrous foes. Which anime?",
-      "options": ["AttackOnTitan", "Bleach", "Naruto", "OnePiece"],
-      "correctAnswer": 0,
-      "theme": "AttackOnTitan"
-    },
-
-
-    {
-      "id": 25,
-      "words": [
-        "SurveyCorps", "ODM", "Eren", "Mikasa", "Armin",
-        "Levi", "Historia", "Ymir", "Reiner", "Zeke",
-        "Titan", "WallMaria"
-      ],
-      "question": "These soldiers, enemies, and walls define which anime series?",
-      "options": ["AttackOnTitan", "Naruto", "DragonBallZ", "OnePiece"],
-      "correctAnswer": 0,
-      "theme": "AttackOnTitan"
-    },
-
-
-    {
-      "id": 26,
-      "words": [
-        "Luffy", "Zoro", "Sanji", "Nami", "Usopp",
-        "Chopper", "Robin", "Franky", "Brook", "Jinbe",
-        "GolDRoger", "Shanks"
-      ],
-      "question": "These pirates and allies form an epic ocean saga. Which anime?",
-      "options": ["OnePiece", "Naruto", "DragonBallZ", "AttackOnTitan"],
-      "correctAnswer": 0,
-      "theme": "OnePiece"
-    },
- 
-    {
-      "id": 29,
-      "words": [
-        "OnePiece", "StrawHat", "Zoro", "Sanji", "Luffy",
-        "Nami", "Usopp", "Chopper", "Robin", "Franky",
-        "Brook", "Jinbe", "Haki"
-      ],
-      "question": "Which anime revolves around this crew chasing the ultimate treasure?",
-      "options": ["OnePiece", "Naruto", "AttackOnTitan", "DragonBallZ"],
-      "correctAnswer": 0,
-      "theme": "OnePiece"
-    },
-
-
-    {
-      "id": 30,
-      "words": [
-        "DevilFruit", "Haki", "GrandLine", "StrawHat", "Zoro",
-        "Sanji", "Luffy", "Nami", "Robin", "Brook",
-        "Chopper", "Franky"
-      ],
-      "question": "Which show ties these mysterious fruits and pirate powers together?",
-      "options": ["OnePiece", "Bleach", "Naruto", "DragonBallZ"],
-      "correctAnswer": 0,
-      "theme": "OnePiece"
-    },
-    {
-      "id": 31,
-      "words": [
-        "Naruto", "Sasuke", "Sakura", "Kakashi", "Itachi",
-        "Gaara", "Hinata", 
-        "Choji", "Kiba", "Ino", "Tsunade", "Jiraiya"
-      ],
-      "question": "These shinobi shaped the journey of a young ninja hero. Which anime?",
-      "options": ["Naruto", "Bleach", "DragonBallZ", "OnePiece"],
-      "correctAnswer": 0,
-      "theme": "Naruto"
-    },
-    
-    {
-      "id": 34,
-      "words": [
-        "ShadowClone", "Rasengan", "Chidori", "Amaterasu",
-        "Naruto", "Sasuke", "Itachi", "Kakashi",
-        "Pain", "Madara", "Tsunade", "Hinata"
-      ],
-      "question": "These jutsu names and shinobi belong to which anime world?",
-      "options": ["Naruto", "Bleach", "DragonBallZ", "AttackOnTitan"],
-      "correctAnswer": 0,
-      "theme": "Naruto"
-    },
-
-    {
-      "id": 36,
-      "words": [
-        "SmellyCat", "Guitar", "CentralPerk", "Couch", 
-        "Thanksgiving", "Phoebe", "Coffee", "Song", 
-        "Lobster", "Apartment", "Friends", "Rachel"
-      ],
-      "question": "This character wrote and performed a bizarre song about a feline with poor hygiene. Who is it?",
-      "options": ["Phoebe Buffay", "Rachel Green", "Monica Geller", "Chandler Bing"],
-      "correctAnswer": 0,
-      "theme": "Phoebe Buffay"
-    },
-    {
-      "id": 37,
-      "words": [
-         "Turkey", "Dessert", "Layer", "Beef",
-        "Thanksgiving", "Rachel", "Couch", "Friends", "Chandler",
-        "Monica", "Joey", "Janice", "Prank"
-      ],
-      "question": "During a holiday mishap, a dessert accidentally included a layer of meat. Who made this mistake?",
-      "options": ["Rachel Green", "Monica Geller", "Joey Tribbiani", "Phoebe Buffay"],
-      "correctAnswer": 0,
-      "theme": "Rachel Green"
-    },
-    {
-      "id": 38,
-      "words": [
-        "Blue", "Meth", "FriedChicken", "Empire",
-        "Heisenberg", "Gus", "RV", "Lab", "Cartel",
-        "Explosion", "Saul", "Jesse", "Tuco", "Mike"
-      ],
-      "question": "Which character runs a clandestine meth operation hidden behind a fried chicken franchise?",
-      "options": ["Gus Fring", "Walter White", "Jesse Pinkman", "Tuco Salamanca"],
-      "correctAnswer": 0,
-      "theme": "Gus Fring"
-    },
-    {
-      "id": 39,
-      "words": [
-        "Wheelchair", "Bell", "Silent", "Cartel",
-        "Explosion", "Meth", "Fring", "Saul", "Jesse",
-        "Tio", "Mike", "LosPollos", "Drug"
-      ],
-      "question": "Which character communicates solely by ringing a bell while incapacitated?",
-      "options": ["Tío Salamanca", "Gus Fring", "Walter White", "Mike Ehrmantraut"],
-      "correctAnswer": 0,
-      "theme": "Tío Salamanca"
-    },
-    {
-      "id": 40,
-      "words": [
-        "Beets", "Pranks", "Desk", "Paper", "Assistant",
-        "Manager", "Dwight", "Jim", "Stapler", "Michael",
-        "Scranton", "Pam", "Office"
-      ],
-      "question": "Which employee runs a beet farm and often takes pranks very seriously?",
-      "options": ["Dwight Schrute", "Jim Halpert", "Michael Scott", "Creed Bratton"],
-      "correctAnswer": 0,
-      "theme": "Dwight Schrute"
-    },
-    {
-      "id": 41,
-      "words": [
-        "Diversity", "Workshop", "Mug", "Scranton",
-        "Michael", "Pam", "Jim", "Angela", "Stanley",
-        "Kevin", "Oscar", "Toby", "Meredith"
-      ],
-      "question": "Which manager held a controversial diversity workshop early in the series?",
-      "options": ["Michael Scott", "Dwight Schrute", "Jan Levinson", "David Wallace"],
-      "correctAnswer": 0,
-      "theme": "Michael Scott"
-    },
-    {
-      "id": 42,
-      "words": [
-        "Kamehameha", "Fusion", "SpiritBomb", "Saiyan", "Frieza",
-        "Cell", "MajinBuu", "DragonBalls", "CapsuleCorp", "Vegeta",
-        "Piccolo", "Krillin"
-      ],
-      "question": "Which powerful attack uses the energy of all living beings to defeat a major enemy?",
-      "options": ["Spirit Bomb", "Kamehameha", "Final Flash", "Destructo Disc"],
-      "correctAnswer": 0,
-      "theme": "Spirit Bomb"
-    },
-    {
-      "id": 43,
-      "words": [
-        "Fusion", "Potara", "Gogeta", "Vegetto", "SuperSaiyan",
-        "Goku", "Vegeta", "Frieza", "Cell", "MajinBuu",
-        "Tournament"
-      ],
-      "question": "What is the technique called that allows two warriors to combine into a single fighter?",
-      "options": ["Fusion", "Spirit Bomb", "Kamehameha", "Instant Transmission"],
-      "correctAnswer": 0,
-      "theme": "Fusion"
-    },
-    {
-      "id": 44,
-      "words": [
-        "Titan", "Colossal", "Armored", "Beast", "Annie",
-        "Eren", "Mikasa", "Armin", "Levi", "Reiner",
-        "Historia", "Ymir"
-      ],
-      "question": "Which Titan is known for its extreme size and ability to breach fortifications?",
-      "options": ["Colossal Titan", "Armored Titan", "Beast Titan", "Female Titan"],
-      "correctAnswer": 0,
-      "theme": "Colossal Titan"
-    },
-    {
-      "id": 45,
-      "words": [
-        "ODM", "Mikasa", "Eren", "Levi", "Armin",
-        "SurveyCorps", "ColossalTitan", "ArmoredTitan", "BeastTitan", "Annie",
-        "Reiner", "Historia"
-      ],
-      "question": "Which piece of equipment allows soldiers to maneuver rapidly against Titans?",
-      "options": ["ODM Gear", "Colossal Titan", "Vertical Maneuver", "Titan Serum"],
-      "correctAnswer": 0,
-      "theme": "ODM Gear"
-    },
-    {
-      "id": 46,
-      "words": [
-        "Luffy", "Zoro", "Sanji", "DevilFruit", "Haki",
-        "GrandLine", "StrawHat", "Nami", "Robin", "Usopp",
-        "Chopper", "Brook"
-      ],
-      "question": "Which supernatural ability allows users to gain extraordinary powers from eating a specific fruit?",
-      "options": ["Devil Fruit", "Haki", "Gear Second", "Logia"],
-      "correctAnswer": 0,
-      "theme": "Devil Fruit"
-    },
-    {
-      "id": 47,
-      "words": [
-        "StrawHat", "Luffy", "Zoro", "Sanji", "Nami",
-        "Robin", "Brook", "Usopp", "Chopper", "Jinbe",
-        "Treasure", "Kaido", "BigMom"
-      ],
-      "question": "Which object identifies the captain of the crew and is a symbol of his promise?",
-      "options": ["Straw Hat", "Devil Fruit", "Jolly Roger", "Treasure Map"],
-      "correctAnswer": 0,
-      "theme": "Straw Hat"
-    },
-    {
-      "id": 48,
-      "words": [
-        "Rasengan", "Chidori", "Sasuke", "Naruto",
-        "Kakashi", "Jiraiya", "Tsunade", "Pain", "Madara",
-        "Hinata", "Gaara", "Neji", "RockLee"
-      ],
-      "question": "Which technique involves concentrating chakra into a spinning sphere to strike an opponent?",
-      "options": ["Rasengan", "Chidori", "Amaterasu", "Susanoo"],
-      "correctAnswer": 0,
-      "theme": "Rasengan"
-    },
-    {
-      "id": 49,
-      "words": [
-        "ShadowClone", "Rasengan", "Naruto", "Sasuke", "Kakashi",
-        "Jiraiya", "Tsunade", "Pain", "Madara", "Hinata",
-        "Neji", "RockLee", "Shikamaru", "Gaara"
-      ],
-      "question": "Which jutsu allows the user to create multiple copies of themselves to overwhelm opponents?",
-      "options": ["Shadow Clone", "Rasengan", "Chidori", "Summoning"],
-      "correctAnswer": 0,
-      "theme": "Shadow Clone"
-    }, 
-
-    {
-      "id": 50,
-      "words": [
-        "NineNine", "Precinct", "Peralta", "Captain", "Jake",
-        "Amy", "Terry", "Rosa", "Gina", "Holt"
-      ],
-      "question": "Which detective is famous for his sarcastic humor, incredible intuition, and amazing detective skills?",
-      "options": ["Jake Peralta", "Rosa Diaz", "Terry Jeffords", "Captain Holt"],
-      "correctAnswer": 0,
-      "theme": "Jake Peralta"
-    },
-    {
-      "id": 51,
-      "words": [
-        "Hitchcock", "Scully", "Detective", "Pranks", "Vine",
-        "NineNine", "Captain", "Jake", "Rosa", "Peralta"
-      ],
-      "question": "Which character is clumsy, loves food, and often becomes the butt of office jokes?",
-      "options": ["Hitchcock", "Scully", "Jake Peralta", "Amy Santiago"],
-      "correctAnswer": 0,
-      "theme": "Hitchcock"
-    },
-    {
-      "id": 52,
-      "words": [
-        "RedJohn", "Patrick", "Jane", "Mentalist", "Crime",
-        "California", "Psychology", "Clues", "Insight", "Detective"
-      ],
-      "question": "Which antagonist does the main character obsessively track down throughout the series?",
-      "options": ["Red John", "Patrick Jane", "Lisbon", "Cho"],
-      "correctAnswer": 0,
-      "theme": "Red John"
-    },
-    {
-      "id": 53,
-      "words": [
-        "Observation", "Trick", "Clues", "Crime", "Patrick",
-        "Jane", "Mentalist", "California", "Insight", "Deduction"
-      ],
-      "question": "Which character uses psychology and observation to solve cases without conventional police work?",
-      "options": ["Patrick Jane", "Red John", "Lisbon", "Cho"],
-      "correctAnswer": 0,
-      "theme": "Patrick Jane"
-    },
-    {
-      "id": 54,
-      "words": [
-        "Hawkins", "UpsideDown", "Eleven", "Demogorgon", "Bike",
-        "Friends", "Mystery", "MindFlayer", "Byers", "Will"
-      ],
-      "question": "Which girl has psychokinetic powers and escaped from a secretive laboratory?",
-      "options": ["Eleven", "Max", "Mike", "Dustin"],
-      "correctAnswer": 0,
-      "theme": "Eleven"
-    },
-    {
-      "id": 55,
-      "words": [
-        "Byers", "Disappear", "Mystery", "Hawkins", "UpsideDown",
-        "Investigate", "Monster", "Joyce", "Will", "Jonathan"
-      ],
-      "question": "Which boy mysteriously disappears and becomes linked to a parallel dimension?",
-      "options": ["Will Byers", "Mike Wheeler", "Dustin Henderson", "Lucas Sinclair"],
-      "correctAnswer": 0,
-      "theme": "Will Byers"
-    },
-
-    {
-      "id": 56,
-      "words": [
-        "Hawkins", "UpsideDown", "Eleven", "Demogorgon", "Bike",
-        "Friends", "Mystery", "MindFlayer", "Byers", "Will"
-      ],
-      "question": "Which girl has psychokinetic powers and escaped from a secretive laboratory?",
-      "options": ["Eleven", "Max", "Mike", "Dustin"],
-      "correctAnswer": 0,
-      "theme": "Eleven"
-    },
-    {
-      "id": 57,
-      "words": [
-        "Byers", "Disappear", "Mystery", "Hawkins", "UpsideDown",
-        "Investigate", "Monster", "Joyce", "Will", "Jonathan"
-      ],
-      "question": "Which boy mysteriously disappears and becomes linked to a parallel dimension?",
-      "options": ["Will Byers", "Mike Wheeler", "Dustin Henderson", "Lucas Sinclair"],
-      "correctAnswer": 0,
-      "theme": "Will Byers"
-    },
-    {
-      "id": 58,
-      "words": [
-        "Hopper", "Police", "Hawkins", "Investigation", "Lab",
-        "Eleven", "Mystery", "MindFlayer", "Byers", "Demogorgon"
-      ],
-      "question": "Which character acts as a protective father figure while investigating supernatural events?",
-      "options": ["Jim Hopper", "Jonathan Byers", "Mike Wheeler", "Steve Harrington"],
-      "correctAnswer": 0,
-      "theme": "Jim Hopper"
-    },
-    {
-      "id": 59,
-      "words": [
-        "Winden", "TimeTravel", "Caves", "Nuclear", "Secret",
-        "Jonas", "Mikkel", "Martha", "Clocks", "Loop"
-      ],
-      "question": "Which character discovers the family and town are trapped in a time loop spanning generations?",
-      "options": ["Jonas Kahnwald", "Mikkel Nielsen", "Noah", "Ulrich Nielsen"],
-      "correctAnswer": 0,
-      "theme": "Jonas Kahnwald"
-    },
-    {
-      "id": 60,
-      "words": [
-        "Caves", "Nuclear", "Winden", "TimeTravel", "Secret",
-        "Noah", "SicMundus", "Clocks", "Family", "Loop"
-      ],
-      "question": "Which character is a priest secretly involved in the time travel society known as SicMundus?",
-      "options": ["Noah", "Jonas Kahnwald", "Adam", "Ulrich Nielsen"],
-      "correctAnswer": 0,
-      "theme": "Noah"
-    },
-    {
-      "id": 61,
-      "words": [
-        "TimeMachine", "Winden", "Caves", "Family", "Loop",
-        "Clocks", "Jonas", "Martha", "Noah", "Adam"
-      ],
-      "question": "Which character becomes the older, more mysterious antagonist manipulating the time loop?",
-      "options": ["Adam", "Noah", "Jonas Kahnwald", "Ulrich Nielsen"],
-      "correctAnswer": 0,
-      "theme": "Adam"
-    },
-    {
-      "id": 62,
-      "words": [
-        "Martha", "Jonas", "Parallel", "World", "Love",
-        "Winden", "TimeTravel", "Family", "Loop", "Secret"
-      ],
-      "question": "Which female character is central to the parallel world storyline and has a complicated romance?",
-      "options": ["Martha Nielsen", "Hannah Kahnwald", "Katharina Nielsen", "Elisabeth Doppler"],
-      "correctAnswer": 0,
-      "theme": "Martha Nielsen"
-    },
-    {
-      "id": 63,
-      "words": [
-        "Ulrich", "TimeTravel", "Son", "Winden", "Family",
-        "Clocks", "Loop", "Disappearance", "Mikkel", "Investigation"
-      ],
-      "question": "Which character is a police officer struggling with his son’s disappearance and gets caught in the time loop?",
-      "options": ["Ulrich Nielsen", "Noah", "Jonas Kahnwald", "Bartoz Tiedemann"],
-      "correctAnswer": 0,
-      "theme": "Ulrich Nielsen"
-    }
-
-
-  ]
+  {
+    "id": 1,
+    "category": "TV",
+    "theme": "Friends",
+    "words": ["Ross","Monica","Chandler","Rachel","Joey","Phoebe","Marcel","Janice","Gunther","Carol","Emily","Mike"],
+    "question": "These names form a giant web of relationships, cameos, and recurring chaos. Which TV series connects them all?",
+    "options": ["Friends","Seinfeld","Cheers","Will & Grace"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 2,
+    "category": "TV",
+    "theme": "BreakingBad",
+    "words": ["Heisenberg","Blue","LosPollos","Fly","TreadLightly","Saul","Hank","Tuco","Pollos","Jane","Gus","Cartel"],
+    "question": "These cryptic words link to a dark empire of chemistry and crime. Which series?",
+    "options": ["Breaking Bad","Narcos","Better Call Saul","Ozark"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 3,
+    "category": "TV",
+    "theme": "BreakingBad",
+    "words": ["Fly","Ricincigarette","Bell","Pinkman","LosPollos","Hank","Desert","Cartel","Gus","Tuco","Blue"],
+    "question": "One silent episode revolved around a single word in this list. Which series is being referenced?",
+    "options": ["Breaking Bad","Dexter","Ozark","True Detective"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 4,
+    "category": "TV",
+    "theme": "BreakingBad",
+    "words": ["Pinkman","Ricincigarette","TreadLightly","Blue","Tuco","Saul","Fly","Gus","Bell","Skyler","RV","Cousins"],
+    "question": "These names and hints point to a saga of desert secrets, chemistry, and crime. Which TV show?",
+    "options": ["Breaking Bad","Better Call Saul","Fargo","Narcos"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 5,
+    "category": "TV",
+    "theme": "TheOffice",
+    "words": ["PrisonMike","Scranton","Dundie","Pam","Jim","Dwight","Michael","Beets","Stanley","Meredith","Toby","Jan"],
+    "question": "One clue here is a bizarre alter ego of the world’s worst boss. Which show unites the rest?",
+    "options": ["The Office","Community","Archer","Parks and Rec"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 6,
+    "category": "TV",
+    "theme": "TheOffice",
+    "words": ["Dundie","Michael","Pam","Jim","Dwight","Beets","Creed","Angela","Meredith","Stanley","Jan","Toby"],
+    "question": "All these one-word clues define one of the most iconic mockumentary sitcoms. Which show?",
+    "options": ["The Office","Brooklyn Nine-Nine","Community","Modern Family"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 7,
+    "category": "Anime",
+    "theme": "DragonBallZ",
+    "words": ["Frieza","Cell","MajinBuu","Broly","Raditz","Saiyan","Goku","Vegeta","Kamehameha","Fusion","Namek","Krillin"],
+    "question": "These foes and allies shaped one of the most iconic anime sagas. Which series?",
+    "options": ["Dragon Ball Z","Naruto","Bleach","Attack on Titan"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 8,
+    "category": "Anime",
+    "theme": "DragonBallZ",
+    "words": ["Goku","Vegeta","Krillin","Piccolo","Gohan","Frieza","Cell","MajinBuu","Raditz","Yamcha","Tien","Bulma","Chichi","Trunks","Goten"],
+    "question": "These names link a legendary martial arts saga spanning galaxies. Which show?",
+    "options": ["Dragon Ball Z","One Piece","Naruto","Bleach"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 9,
+    "category": "Anime",
+    "theme": "AttackOnTitan",
+    "words": ["Eren","Mikasa","Armin","Levi","Historia","Ymir","Reiner","BeastTitan","Zeke","SurveyCorps","ODM"],
+    "question": "These words point to humanity’s struggle against monstrous foes. Which anime?",
+    "options": ["Attack on Titan","Bleach","Naruto","One Piece"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 10,
+    "category": "Anime",
+    "theme": "AttackOnTitan",
+    "words": ["SurveyCorps","ODM","Eren","Mikasa","Armin","Levi","Historia","Ymir","Reiner","Zeke","WallMaria"],
+    "question": "These soldiers, enemies, and walls define which anime series?",
+    "options": ["Attack on Titan","Naruto","Dragon Ball Z","One Piece"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 11,
+    "category": "Anime",
+    "theme": "OnePiece",
+    "words": ["Luffy","Zoro","Sanji","Nami","Usopp","Chopper","Robin","Franky","Brook","Jinbe","GolDRoger","Shanks"],
+    "question": "These pirates and allies form an epic ocean saga. Which anime?",
+    "options": ["One Piece","Naruto","Dragon Ball Z","Attack on Titan"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 12,
+    "category": "Anime",
+    "theme": "OnePiece",
+    "words": ["StrawHat","Zoro","Sanji","Luffy","Nami","Usopp","Chopper","Robin","Franky","Brook","Jinbe","Haki"],
+    "question": "Which anime revolves around this crew chasing the ultimate treasure?",
+    "options": ["One Piece","Naruto","Attack on Titan","Dragon Ball Z"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 13,
+    "category": "Anime",
+    "theme": "OnePiece",
+    "words": ["DevilFruit","Haki","GrandLine","StrawHat","Zoro","Sanji","Luffy","Nami","Robin","Brook","Chopper","Franky"],
+    "question": "Which show ties these mysterious fruits and pirate powers together?",
+    "options": ["One Piece","Bleach","Naruto","Dragon Ball Z"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 14,
+    "category": "Anime",
+    "theme": "Naruto",
+    "words": ["Sasuke","Sakura","Kakashi","Itachi","Gaara","Hinata","Choji","Kiba","Ino","Tsunade","Jiraiya"],
+    "question": "These shinobi shaped the journey of a young ninja hero. Which anime?",
+    "options": ["Naruto","Bleach","Dragon Ball Z","One Piece"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 15,
+    "category": "Anime",
+    "theme": "Naruto",
+    "words": ["ShadowClone","Rasengan","Chidori","Amaterasu","Sasuke","Itachi","Kakashi","Pain","Madara","Tsunade","Hinata"],
+    "question": "These jutsu names and shinobi belong to which anime world?",
+    "options": ["Naruto","Bleach","Dragon Ball Z","Attack on Titan"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 16,
+    "category": "TV",
+    "theme": "Phoebe Buffay",
+    "words": ["SmellyCat","Guitar","CentralPerk","Couch","Thanksgiving","Coffee","Song","Lobster","Apartment","Friends","Rachel"],
+    "question": "This character wrote and performed a bizarre song about a feline with poor hygiene. Who is it?",
+    "options": ["Phoebe Buffay","Rachel Green","Monica Geller","Chandler Bing"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 17,
+    "category": "TV",
+    "theme": "Rachel Green",
+    "words": ["Turkey","Dessert","Layer","Beef","Thanksgiving","Couch","Friends","Chandler","Monica","Joey","Janice","Prank"],
+    "question": "During a holiday mishap, a dessert accidentally included a layer of meat. Who made this mistake?",
+    "options": ["Rachel Green","Monica Geller","Joey Tribbiani","Phoebe Buffay"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 18,
+    "category": "TV",
+    "theme": "Gus Fring",
+    "words": ["Blue","Meth","FriedChicken","Empire","Heisenberg","RV","Lab","Cartel","Explosion","Saul","Jesse","Tuco","Mike"],
+    "question": "Which character runs a clandestine meth operation hidden behind a fried chicken franchise?",
+    "options": ["Gus Fring","Walter White","Jesse Pinkman","Tuco Salamanca"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 19,
+    "category": "TV",
+    "theme": "Tío Salamanca",
+    "words": ["Wheelchair","Bell","Silent","Cartel","Explosion","Meth","Fring","Saul","Jesse","Tio","Mike","LosPollos","Drug"],
+    "question": "Which character communicates solely by ringing a bell while incapacitated?",
+    "options": ["Tío Salamanca","Gus Fring","Walter White","Mike Ehrmantraut"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 20,
+    "category": "TV",
+    "theme": "Dwight Schrute",
+    "words": ["Beets","Pranks","Desk","Paper","Assistant","Manager","Jim","Stapler","Michael","Scranton","Pam","Office"],
+    "question": "Which employee runs a beet farm and often takes pranks very seriously?",
+    "options": ["Dwight Schrute","Jim Halpert","Michael Scott","Creed Bratton"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 21,
+    "category": "TV",
+    "theme": "Michael Scott",
+    "words": ["Diversity","Workshop","Mug","Scranton","Pam","Jim","Angela","Stanley","Kevin","Oscar","Toby","Meredith"],
+    "question": "Which manager held a controversial diversity workshop early in the series?",
+    "options": ["Michael Scott","Dwight Schrute","Jan Levinson","David Wallace"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 22,
+    "category": "Anime",
+    "theme": "Spirit Bomb",
+    "words": ["Kamehameha","Fusion","Saiyan","Frieza","Cell","MajinBuu","DragonBalls","CapsuleCorp","Vegeta","Piccolo","Krillin"],
+    "question": "Which powerful attack uses the energy of all living beings to defeat a major enemy?",
+    "options": ["Spirit Bomb","Kamehameha","Final Flash","Destructo Disc"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 23,
+    "category": "Anime",
+    "theme": "Fusion",
+    "words": ["Potara","Gogeta","Vegetto","SuperSaiyan","Goku","Vegeta","Frieza","Cell","MajinBuu","Tournament"],
+    "question": "What is the technique called that allows two warriors to combine into a single fighter?",
+    "options": ["Fusion","Spirit Bomb","Kamehameha","Instant Transmission"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 24,
+    "category": "Anime",
+    "theme": "Colossal Titan",
+    "words": ["Armored","Beast","Annie","Eren","Mikasa","Armin","Levi","Reiner","Historia","Ymir"],
+    "question": "Which Titan is known for its extreme size and ability to breach fortifications?",
+    "options": ["Colossal Titan","Armored Titan","Beast Titan","Female Titan"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 25,
+    "category": "Anime",
+    "theme": "ODM Gear",
+    "words": ["Mikasa","Eren","Levi","Armin","SurveyCorps","ColossalTitan","ArmoredTitan","BeastTitan","Annie","Reiner","Historia"],
+    "question": "Which piece of equipment allows soldiers to maneuver rapidly against Titans?",
+    "options": ["ODM Gear","Colossal Titan","Vertical Maneuver","Titan Serum"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 26,
+    "category": "Anime",
+    "theme": "Devil Fruit",
+    "words": ["Luffy","Zoro","Sanji","Haki","GrandLine","StrawHat","Nami","Robin","Usopp","Chopper","Brook"],
+    "question": "Which supernatural ability allows users to gain extraordinary powers from eating a specific fruit?",
+    "options": ["Devil Fruit","Haki","Gear Second","Logia"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 27,
+    "category": "Anime",
+    "theme": "Straw Hat",
+    "words": ["Luffy","Zoro","Sanji","Nami","Robin","Brook","Usopp","Chopper","Jinbe","Treasure","Kaido","BigMom"],
+    "question": "Which object identifies the captain of the crew and is a symbol of his promise?",
+    "options": ["Straw Hat","Devil Fruit","Jolly Roger","Treasure Map"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 28,
+    "category": "Anime",
+    "theme": "Rasengan",
+    "words": ["Chidori","Sasuke","Naruto","Kakashi","Jiraiya","Tsunade","Pain","Madara","Hinata","Gaara","Neji","RockLee"],
+    "question": "Which technique involves concentrating chakra into a spinning sphere to strike an opponent?",
+    "options": ["Rasengan","Chidori","Amaterasu","Susanoo"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 29,
+    "category": "Anime",
+    "theme": "Shadow Clone",
+    "words": ["Rasengan","Naruto","Sasuke","Kakashi","Jiraiya","Tsunade","Pain","Madara","Hinata","Neji","RockLee","Shikamaru","Gaara"],
+    "question": "Which jutsu allows the user to create multiple copies of themselves to overwhelm opponents?",
+    "options": ["Shadow Clone","Rasengan","Chidori","Summoning"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 30,
+    "category": "TV",
+    "theme": "Jake Peralta",
+    "words": ["NineNine","Precinct","Captain","Amy","Terry","Rosa","Gina","Holt"],
+    "question": "Which detective is famous for his sarcastic humor, incredible intuition, and amazing detective skills?",
+    "options": ["Jake Peralta","Rosa Diaz","Terry Jeffords","Captain Holt"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 31,
+    "category": "TV",
+    "theme": "Hitchcock",
+    "words": ["Scully","Detective","Pranks","Vine","NineNine","Captain","Jake","Rosa","Peralta"],
+    "question": "Which character is clumsy, loves food, and often becomes the butt of office jokes?",
+    "options": ["Hitchcock","Scully","Jake Peralta","Amy Santiago"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 32,
+    "category": "TV",
+    "theme": "Red John",
+    "words": ["Patrick","Jane","Mentalist","Crime","California","Psychology","Clues","Insight","Detective"],
+    "question": "Which antagonist does the main character obsessively track down throughout the series?",
+    "options": ["Red John","Patrick Jane","Lisbon","Cho"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 33,
+    "category": "TV",
+    "theme": "Patrick Jane",
+    "words": ["Observation","Trick","Clues","Crime","Mentalist","California","Insight","Deduction"],
+    "question": "Which character uses psychology and observation to solve cases without conventional police work?",
+    "options": ["Patrick Jane","Red John","Lisbon","Cho"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 34,
+    "category": "TV",
+    "theme": "Eleven",
+    "words": ["Hawkins","UpsideDown","Demogorgon","Bike","Friends","Mystery","MindFlayer","Byers","Will"],
+    "question": "Which girl has psychokinetic powers and escaped from a secretive laboratory?",
+    "options": ["Eleven","Max","Mike","Dustin"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 35,
+    "category": "TV",
+    "theme": "Will Byers",
+    "words": ["Disappear","Mystery","Hawkins","UpsideDown","Investigate","Monster","Joyce","Jonathan"],
+    "question": "Which boy mysteriously disappears and becomes linked to a parallel dimension?",
+    "options": ["Will Byers","Mike Wheeler","Dustin Henderson","Lucas Sinclair"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 36,
+    "category": "TV",
+    "theme": "Jim Hopper",
+    "words": ["Police","Hawkins","Investigation","Lab","Eleven","Mystery","MindFlayer","Byers","Demogorgon"],
+    "question": "Which character acts as a protective father figure while investigating supernatural events?",
+    "options": ["Jim Hopper","Jonathan Byers","Mike Wheeler","Steve Harrington"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 37,
+    "category": "TV",
+    "theme": "Jonas Kahnwald",
+    "words": ["Winden","TimeTravel","Caves","Nuclear","Secret","Mikkel","Martha","Clocks","Loop"],
+    "question": "Which character discovers the family and town are trapped in a time loop spanning generations?",
+    "options": ["Jonas Kahnwald","Mikkel Nielsen","Noah","Ulrich Nielsen"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 38,
+    "category": "TV",
+    "theme": "Noah",
+    "words": ["Caves","Nuclear","Winden","TimeTravel","Secret","SicMundus","Clocks","Family","Loop"],
+    "question": "Which character is a priest secretly involved in the time travel society known as SicMundus?",
+    "options": ["Noah","Jonas Kahnwald","Adam","Ulrich Nielsen"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 39,
+    "category": "TV",
+    "theme": "Adam",
+    "words": ["TimeMachine","Winden","Caves","Family","Loop","Clocks","Jonas","Martha","Noah"],
+    "question": "Which character becomes the older, more mysterious antagonist manipulating the time loop?",
+    "options": ["Adam","Noah","Jonas Kahnwald","Ulrich Nielsen"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 40,
+    "category": "TV",
+    "theme": "Martha Nielsen",
+    "words": ["Jonas","Parallel","World","Love","Winden","TimeTravel","Family","Loop","Secret"],
+    "question": "Which female character is central to the parallel world storyline and has a complicated romance?",
+    "options": ["Martha Nielsen","Hannah Kahnwald","Katharina Nielsen","Elisabeth Doppler"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 41,
+    "category": "TV",
+    "theme": "Ulrich Nielsen",
+    "words": ["TimeTravel","Son","Winden","Family","Clocks","Loop","Disappearance","Mikkel","Investigation"],
+    "question": "Which character is a police officer struggling with his son’s disappearance and gets caught in the time loop?",
+    "options": ["Ulrich Nielsen","Noah","Jonas Kahnwald","Bartoz Tiedemann"],
+    "correctAnswer": 0
+  },
+  {
+    "id": 42,
+    "category": "Science",
+    "theme": "The Moon",
+    "words": ["Orbit","Crater","Lunar","Apollo","Tides","Armstrong","Phases","Eclipse","Regolith","Maria","Gravity","Tranquility"],
+    "question": "Phases, tides, craters and Apollo landings all belong to which world?",
+    "options": ["The Moon","Mars","Venus","Europa"],
+    "correctAnswer": 0,
+    "why": "Earth's Moon has phases, pulls the tides and was visited by the Apollo missions."
+  },
+  {
+    "id": 43,
+    "category": "Games",
+    "theme": "Chess",
+    "words": ["Rook","Bishop","Knight","Pawn","Castling","Checkmate","Gambit","Stalemate","Fianchetto","Endgame","Opening","Zugzwang"],
+    "question": "Gambits, castling and the dreaded zugzwang belong to which game?",
+    "options": ["Chess","Checkers","Go","Backgammon"],
+    "correctAnswer": 0,
+    "why": "Rooks, bishops, knights, gambits and checkmate are all chess."
+  },
+  {
+    "id": 44,
+    "category": "History",
+    "theme": "Ancient Egypt",
+    "words": ["Pharaoh","Sphinx","Nile","Pyramid","Mummy","Hieroglyph","Tutankhamun","Cleopatra","Papyrus","Anubis","Luxor","Giza"],
+    "question": "Pharaohs, pyramids and papyrus point to which ancient civilisation?",
+    "options": ["Ancient Egypt","Ancient Rome","Mesopotamia","Ancient Greece"],
+    "correctAnswer": 0,
+    "why": "Pharaohs, the Nile, the Sphinx and hieroglyphs are Ancient Egypt."
+  },
+  {
+    "id": 45,
+    "category": "Food",
+    "theme": "Coffee",
+    "words": ["Espresso","Latte","Barista","Arabica","Roast","Crema","Cappuccino","Grinder","Macchiato","Mocha","Brew","Beans"],
+    "question": "A barista pulls a shot of crema-topped espresso. What is the drink family?",
+    "options": ["Coffee","Tea","Hot chocolate","Red wine"],
+    "correctAnswer": 0,
+    "why": "Espresso, latte, arabica beans and crema are all coffee."
+  },
+  {
+    "id": 46,
+    "category": "Nature",
+    "theme": "Volcanoes",
+    "words": ["Magma","Lava","Crater","Eruption","Ash","Vent","Pompeii","Vesuvius","Caldera","Tectonic","Basalt","Pyroclastic"],
+    "question": "Magma, calderas and Vesuvius: what natural feature connects them?",
+    "options": ["Volcanoes","Earthquakes","Glaciers","Tornadoes"],
+    "correctAnswer": 0,
+    "why": "Magma, lava, vents and calderas are the anatomy of a volcano."
+  },
+  {
+    "id": 47,
+    "category": "Sports",
+    "theme": "The Olympic Games",
+    "words": ["Torch","Medal","Podium","Athens","Rings","Marathon","Stadium","Relay","Sprint","Decathlon","Gymnast","Anthem"],
+    "question": "Five rings, a torch relay and a podium for medalists: which event?",
+    "options": ["The Olympic Games","The World Cup","The Tour de France","The Super Bowl"],
+    "correctAnswer": 0,
+    "why": "The torch, five rings, medals and the marathon are the Olympics."
+  },
+  {
+    "id": 48,
+    "category": "Culture",
+    "theme": "Piano",
+    "words": ["Keys","Pedal","Hammer","Octave","Grand","Sonata","Chord","Scales","Steinway","Concerto","Sharp","Flat"],
+    "question": "Hammers strike strings when you press the keys. Which instrument?",
+    "options": ["Piano","Violin","Harp","Trumpet"],
+    "correctAnswer": 0,
+    "why": "Hammers, pedals, octaves and a Steinway grand: the piano."
+  },
+  {
+    "id": 49,
+    "category": "Culture",
+    "theme": "William Shakespeare",
+    "words": ["Hamlet","Macbeth","Othello","Juliet","Globe","Sonnet","Prospero","Tempest","Verona","Elsinore","Iago","Falstaff"],
+    "question": "Hamlet, Macbeth and Othello were all written by which playwright?",
+    "options": ["William Shakespeare","Charles Dickens","Jane Austen","Homer"],
+    "correctAnswer": 0,
+    "why": "Hamlet, Macbeth, Othello and the Globe Theatre all belong to Shakespeare."
+  },
+  {
+    "id": 50,
+    "category": "History",
+    "theme": "Pirates",
+    "words": ["Parrot","Cutlass","Galleon","Plank","Treasure","Doubloon","Buccaneer","Jolly","Rum","Eyepatch","Skull","Cannon"],
+    "question": "Cutlasses, doubloons and a jolly flag: who sails the seven seas?",
+    "options": ["Pirates","Vikings","Knights","Cowboys"],
+    "correctAnswer": 0,
+    "why": "Cutlasses, doubloons, galleons and buccaneers are pirate gear."
+  },
+  {
+    "id": 51,
+    "category": "Tech",
+    "theme": "The Internet",
+    "words": ["Browser","Router","Server","Hyperlink","Domain","Bandwidth","Firewall","Cookie","Packet","Protocol","Wifi","Modem"],
+    "question": "Routers, packets, servers and hyperlinks make up which global network?",
+    "options": ["The Internet","The Telephone grid","Cable television","The Postal service"],
+    "correctAnswer": 0,
+    "why": "Routers, packets, servers and domains are how the web is wired."
+  },
+  {
+    "id": 52,
+    "category": "Nature",
+    "theme": "The Amazon Rainforest",
+    "words": ["Jaguar","Anaconda","Canopy","Piranha","Toucan","Humid","Understory","Macaw","Sloth","Basin","Tribe","Biodiversity"],
+    "question": "Jaguars, piranhas, toucans and a vast basin: which place?",
+    "options": ["The Amazon Rainforest","The Sahara","The Arctic tundra","The Great Barrier Reef"],
+    "correctAnswer": 0,
+    "why": "Jaguars, anacondas, piranhas and a river basin: the Amazon."
+  },
+  {
+    "id": 53,
+    "category": "Science",
+    "theme": "Photosynthesis",
+    "words": ["Chlorophyll","Sunlight","Glucose","Oxygen","Stomata","Carbon","Leaf","Chloroplast","Pigment","Energy","Green","Water"],
+    "question": "Plants turn sunlight, water and carbon dioxide into sugar. What is the process called?",
+    "options": ["Photosynthesis","Respiration","Digestion","Evaporation"],
+    "correctAnswer": 0,
+    "why": "Chlorophyll in chloroplasts captures light to make glucose and oxygen."
+  },
+  {
+    "id": 54,
+    "category": "Science",
+    "theme": "DNA",
+    "words": ["Helix","Gene","Genome","Chromosome","Nucleotide","Adenine","Thymine","Cytosine","Guanine","Mutation","Heredity","Strand"],
+    "question": "A double helix of adenine, thymine, cytosine and guanine. What molecule?",
+    "options": ["DNA","RNA","Insulin","Haemoglobin"],
+    "correctAnswer": 0,
+    "why": "The four bases pair up along the double helix of DNA."
+  },
+  {
+    "id": 55,
+    "category": "Food",
+    "theme": "Pizza",
+    "words": ["Mozzarella","Crust","Oven","Margherita","Pepperoni","Dough","Naples","Slice","Topping","Basil","Tomato","Calzone"],
+    "question": "Born in Naples: dough, tomato, mozzarella and a hot oven. Which dish?",
+    "options": ["Pizza","Lasagna","Risotto","Focaccia"],
+    "correctAnswer": 0,
+    "why": "Neapolitan dough, tomato and mozzarella: the margherita pizza."
+  },
+  {
+    "id": 56,
+    "category": "Sports",
+    "theme": "Football",
+    "words": ["Goalkeeper","Penalty","Offside","Striker","Dribble","Corner","Referee","Header","Midfield","Hattrick","Pitch","Nutmeg"],
+    "question": "Strikers, offside traps and penalty shootouts: which sport?",
+    "options": ["Football","Rugby","Handball","Baseball"],
+    "correctAnswer": 0,
+    "why": "Strikers, offside, corners and penalties are football."
+  },
+  {
+    "id": 57,
+    "category": "Sports",
+    "theme": "Cricket",
+    "words": ["Wicket","Bowler","Stumps","Innings","Googly","Century","Umpire","Crease","Maiden","Boundary","Yorker","Bails"],
+    "question": "A googly, a yorker and a maiden over: which sport?",
+    "options": ["Cricket","Baseball","Hockey","Golf"],
+    "correctAnswer": 0,
+    "why": "Wickets, stumps, bails, googlies and yorkers are cricket."
+  },
+  {
+    "id": 58,
+    "category": "Geography",
+    "theme": "Bangladesh",
+    "words": ["Dhaka","Hilsa","Sundarbans","Rickshaw","Padma","Jamuna","Taka","Monsoon","Bengal","Jute","Pitha","Delta"],
+    "question": "Hilsa fish, the Sundarbans mangroves and the taka: which country?",
+    "options": ["Bangladesh","Nepal","Sri Lanka","Myanmar"],
+    "correctAnswer": 0,
+    "why": "Dhaka, the Padma and Jamuna rivers, hilsa and the Sundarbans are Bangladesh."
+  },
+  {
+    "id": 59,
+    "category": "Geography",
+    "theme": "Japan",
+    "words": ["Sakura","Sushi","Shinkansen","Samurai","Tokyo","Kimono","Fuji","Origami","Ramen","Haiku","Sumo","Shogun"],
+    "question": "Sakura, samurai, shinkansen and sumo: which country?",
+    "options": ["Japan","South Korea","Thailand","Vietnam"],
+    "correctAnswer": 0,
+    "why": "Tokyo, Fuji, sushi, samurai and bullet trains are Japan."
+  },
+  {
+    "id": 60,
+    "category": "Geography",
+    "theme": "Italy",
+    "words": ["Colosseum","Gondola","Pasta","Vatican","Tuscany","Espresso","Gelato","Venice","Opera","Pompeii","Ferrari","Vespa"],
+    "question": "Gondolas, gelato, the Colosseum and a Vespa: which country?",
+    "options": ["Italy","Spain","Greece","Portugal"],
+    "correctAnswer": 0,
+    "why": "Venice, Rome's Colosseum, Tuscany, gelato and Ferrari are Italy."
+  },
+  {
+    "id": 61,
+    "category": "Geography",
+    "theme": "Australia",
+    "words": ["Kangaroo","Koala","Outback","Sydney","Didgeridoo","Boomerang","Wombat","Uluru","Vegemite","Canberra","Reef","Billabong"],
+    "question": "Kangaroos, koalas, Uluru and the Outback: which country?",
+    "options": ["Australia","New Zealand","South Africa","Argentina"],
+    "correctAnswer": 0,
+    "why": "Kangaroos, koalas, Uluru, Sydney and Vegemite are Australia."
+  },
+  {
+    "id": 62,
+    "category": "Myth",
+    "theme": "Greek mythology",
+    "words": ["Zeus","Hera","Athena","Poseidon","Olympus","Hades","Titan","Minotaur","Medusa","Odyssey","Pegasus","Hercules"],
+    "question": "Zeus, Medusa, the Minotaur and Mount Olympus: which mythology?",
+    "options": ["Greek mythology","Norse mythology","Egyptian mythology","Celtic mythology"],
+    "correctAnswer": 0,
+    "why": "Zeus, Athena, Hades and the Minotaur are the Greek pantheon and its monsters."
+  },
+  {
+    "id": 63,
+    "category": "Myth",
+    "theme": "Norse mythology",
+    "words": ["Odin","Thor","Loki","Valhalla","Asgard","Mjolnir","Yggdrasil","Ragnarok","Valkyrie","Fenrir","Bifrost","Freya"],
+    "question": "Odin, Loki and the end of the world at Ragnarok: which mythology?",
+    "options": ["Norse mythology","Greek mythology","Roman mythology","Aztec mythology"],
+    "correctAnswer": 0,
+    "why": "Odin, Thor, Valhalla, Yggdrasil and Ragnarok are Norse."
+  },
+  {
+    "id": 64,
+    "category": "History",
+    "theme": "The Middle Ages",
+    "words": ["Castle","Knight","Moat","Drawbridge","Jousting","Feudal","Squire","Siege","Dungeon","Tournament","Armor","Crusade"],
+    "question": "Castles, knights, jousting and feudal lords: which era?",
+    "options": ["The Middle Ages","The Stone Age","The Industrial Revolution","The Renaissance"],
+    "correctAnswer": 0,
+    "why": "Castles, knights, sieges and the feudal system define the medieval era."
+  },
+  {
+    "id": 65,
+    "category": "Science",
+    "theme": "Meteorology",
+    "words": ["Barometer","Isobar","Forecast","Front","Humidity","Cyclone","Drizzle","Anemometer","Pressure","Cloud","Hurricane","Radar"],
+    "question": "Barometers, isobars and forecasts: which science?",
+    "options": ["Meteorology","Geology","Astronomy","Ecology"],
+    "correctAnswer": 0,
+    "why": "Meteorologists use barometers, isobars and radar to forecast the weather."
+  },
+  {
+    "id": 66,
+    "category": "Science",
+    "theme": "Chemistry",
+    "words": ["Element","Atom","Isotope","Molecule","Proton","Neutron","Electron","Valence","Bond","Periodic","Compound","Reaction"],
+    "question": "Atoms, bonds, isotopes and the periodic table: which science?",
+    "options": ["Chemistry","Biology","Geology","Astronomy"],
+    "correctAnswer": 0,
+    "why": "Atoms, molecules, bonds and reactions are the subject of chemistry."
+  },
+  {
+    "id": 67,
+    "category": "Nature",
+    "theme": "Dinosaurs",
+    "words": ["Fossil","Jurassic","Raptor","Tyrannosaurus","Triceratops","Extinct","Asteroid","Cretaceous","Herbivore","Stegosaurus","Amber","Paleontologist"],
+    "question": "Fossils, the Cretaceous and a rex: which long-gone animals?",
+    "options": ["Dinosaurs","Mammoths","Dragons","Trilobites"],
+    "correctAnswer": 0,
+    "why": "Raptors, triceratops and tyrannosaurs were dinosaurs wiped out by an asteroid."
+  },
+  {
+    "id": 68,
+    "category": "Sports",
+    "theme": "Tennis",
+    "words": ["Racket","Deuce","Serve","Volley","Wimbledon","Baseline","Love","Ace","Tiebreak","Backhand","Grand","Slam"],
+    "question": "Love, deuce and an ace at Wimbledon: which sport?",
+    "options": ["Tennis","Badminton","Squash","Golf"],
+    "correctAnswer": 0,
+    "why": "Deuce, love, volleys and Wimbledon are tennis."
+  },
+  {
+    "id": 69,
+    "category": "Culture",
+    "theme": "Photography",
+    "words": ["Aperture","Shutter","Lens","Exposure","Tripod","Focus","Flash","Zoom","Negative","Darkroom","Portrait","Filter"],
+    "question": "Aperture, shutter speed and exposure: which art?",
+    "options": ["Photography","Painting","Sculpture","Printmaking"],
+    "correctAnswer": 0,
+    "why": "Aperture, shutter and exposure are the three settings of photography."
+  },
+  {
+    "id": 70,
+    "category": "Science",
+    "theme": "The Human Heart",
+    "words": ["Ventricle","Atrium","Valve","Pulse","Aorta","Artery","Beat","Blood","Pump","Chamber","Cardiac","Rhythm"],
+    "question": "Four chambers, valves and a pulse: which organ?",
+    "options": ["The heart","The lungs","The liver","The kidneys"],
+    "correctAnswer": 0,
+    "why": "Atria, ventricles, valves and the aorta are parts of the heart."
+  },
+  {
+    "id": 71,
+    "category": "Nature",
+    "theme": "The Ocean",
+    "words": ["Tide","Reef","Coral","Whale","Abyss","Trench","Current","Salinity","Plankton","Kelp","Wave","Mariana"],
+    "question": "Tides, trenches, reefs and plankton: which place?",
+    "options": ["The ocean","The desert","The savannah","The glacier"],
+    "correctAnswer": 0,
+    "why": "Tides, reefs, kelp, plankton and the Mariana Trench are all ocean."
+  },
+  {
+    "id": 72,
+    "category": "Culture",
+    "theme": "Guitar",
+    "words": ["Strings","Fret","Pick","Chord","Strum","Amp","Riff","Solo","Acoustic","Fender","Tuner","Bridge"],
+    "question": "Frets, picks, riffs and strums: which instrument?",
+    "options": ["Guitar","Piano","Drums","Trumpet"],
+    "correctAnswer": 0,
+    "why": "Frets, picks, strumming and riffs belong to the guitar."
+  },
+  {
+    "id": 73,
+    "category": "Tech",
+    "theme": "Clocks",
+    "words": ["Pendulum","Hour","Minute","Dial","Quartz","Chime","Spring","Gear","Hands","Digital","Alarm","Tick"],
+    "question": "Pendulums, quartz and hands that tick: which invention?",
+    "options": ["The clock","The compass","The calendar","The thermometer"],
+    "correctAnswer": 0,
+    "why": "Pendulums, gears, quartz crystals and hands are how clocks keep time."
+  },
+  {
+    "id": 74,
+    "category": "Nature",
+    "theme": "Bees",
+    "words": ["Hive","Honey","Pollen","Queen","Drone","Nectar","Swarm","Waggle","Wax","Comb","Sting","Apiary"],
+    "question": "A queen, drones and the waggle dance inside a hive: which insect?",
+    "options": ["Bees","Ants","Beetles","Butterflies"],
+    "correctAnswer": 0,
+    "why": "Queens, drones, honeycomb and the waggle dance are honeybee life."
+  },
+  {
+    "id": 75,
+    "category": "Geography",
+    "theme": "Mount Everest",
+    "words": ["Sherpa","Summit","Himalaya","Base","Nepal","Hillary","Oxygen","Altitude","Climber","Avalanche","Icefall","Tenzing"],
+    "question": "Hillary and Tenzing stood on top of which peak in 1953?",
+    "options": ["Mount Everest","K2","Kilimanjaro","Mont Blanc"],
+    "correctAnswer": 0,
+    "why": "Edmund Hillary and Tenzing Norgay were first to summit Everest."
+  },
+  {
+    "id": 76,
+    "category": "Entertainment",
+    "theme": "Harry Potter",
+    "words": ["Hogwarts","Quidditch","Dumbledore","Snape","Hermione","Horcrux","Muggle","Gryffindor","Patronus","Voldemort","Hagrid","Butterbeer"],
+    "question": "Hogwarts, Quidditch and a boy who lived: which series?",
+    "options": ["Harry Potter","The Lord of the Rings","Percy Jackson","The Chronicles of Narnia"],
+    "correctAnswer": 0,
+    "why": "Hogwarts, Quidditch, Horcruxes and Muggles are all Harry Potter."
+  },
+  {
+    "id": 77,
+    "category": "Entertainment",
+    "theme": "Star Wars",
+    "words": ["Jedi","Sith","Lightsaber","Wookiee","Tatooine","Yoda","Skywalker","Force","Droid","Endor","Vader","Falcon"],
+    "question": "Jedi, Sith, lightsabers and a galaxy far, far away: which saga?",
+    "options": ["Star Wars","Star Trek","Dune","Battlestar Galactica"],
+    "correctAnswer": 0,
+    "why": "Jedi, Sith, lightsabers, Yoda and Vader are Star Wars."
+  },
+  {
+    "id": 78,
+    "category": "Entertainment",
+    "theme": "Pokemon",
+    "words": ["Pikachu","Pokeball","Gym","Trainer","Charizard","Evolution","Eevee","Kanto","Badge","Squirtle","Bulbasaur","Ash"],
+    "question": "Gotta catch 'em all with Pikachu and a Pokeball: which franchise?",
+    "options": ["Pokemon","Digimon","Yu-Gi-Oh","Dragon Quest"],
+    "correctAnswer": 0,
+    "why": "Pikachu, Pokeballs, gyms and trainers are the Pokemon world."
+  },
+  {
+    "id": 79,
+    "category": "Entertainment",
+    "theme": "Minecraft",
+    "words": ["Creeper","Redstone","Pickaxe","Nether","Steve","Enderman","Anvil","Biome","Villager","Obsidian","Diamond","Block"],
+    "question": "Creepers, the Nether and redstone: which game?",
+    "options": ["Minecraft","Roblox","Terraria","Fortnite"],
+    "correctAnswer": 0,
+    "why": "Creepers, redstone, the Nether and Endermen are Minecraft."
+  },
+  {
+    "id": 80,
+    "category": "Entertainment",
+    "theme": "Super Mario",
+    "words": ["Mushroom","Luigi","Bowser","Peach","Koopa","Goomba","Warp","Fireflower","Yoshi","Toad","Pipes","Coin"],
+    "question": "Goombas, warp pipes and a princess to rescue: which game series?",
+    "options": ["Super Mario","Sonic the Hedgehog","The Legend of Zelda","Pac-Man"],
+    "correctAnswer": 0,
+    "why": "Goombas, Koopas, warp pipes and Bowser are Super Mario."
+  }
+]
 }

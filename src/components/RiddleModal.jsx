@@ -1,115 +1,122 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
+import Modal from './Modal';
+import Button from './Button';
+import Icon from './Icon';
 import { TEXTS, GAME_CONFIG } from '../constants/texts';
 
-const RESULT_DELAY_MS = 2000;
+export const RESULT_AUTO_MS = 4500;
 
-const RiddleModal = ({ isOpen, riddle, onAnswer, timeLeft = 30 }) => {
-  const [selectedAnswer, setSelectedAnswer] = useState(null);
-  const [showResult, setShowResult] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const resultTimeoutRef = useRef(null);
+/**
+ * The riddle. The store owns the result; this component only shows it.
+ * After an answer the player can continue at once (button / Enter), or the
+ * game moves on by itself after a few seconds.
+ */
+const RiddleModal = ({ open, round, result, lives, onAnswer, onContinue }) => {
+  const continueRef = useRef(onContinue);
+  continueRef.current = onContinue;
 
+  // Number keys answer; Enter/Space are left to the focused Continue button
   useEffect(() => {
-    if (isOpen) {
-      setSelectedAnswer(null);
-      setShowResult(false);
-      setIsCorrect(false);
-    }
-  }, [isOpen, riddle]);
-
-  // Never let a pending "next round" timer fire after the modal is gone
-  useEffect(() => () => clearTimeout(resultTimeoutRef.current), []);
-
-  const handleAnswerSelect = useCallback((answerIndex) => {
-    if (showResult || !riddle) return;
-
-    const correct = answerIndex === riddle.correctAnswer;
-    setSelectedAnswer(answerIndex);
-    setIsCorrect(correct);
-    setShowResult(true);
-
-    clearTimeout(resultTimeoutRef.current);
-    resultTimeoutRef.current = setTimeout(() => onAnswer(correct), RESULT_DELAY_MS);
-  }, [showResult, riddle, onAnswer]);
-
-  useEffect(() => {
-    if (!isOpen || showResult || !riddle) return undefined;
-
-    const handleKeyDown = (event) => {
-      if (event.key >= '1' && event.key <= '9') {
-        const answerIndex = parseInt(event.key, 10) - 1;
-        if (answerIndex < riddle.options.length) {
-          handleAnswerSelect(answerIndex);
-        }
+    if (!open || result || !round) return undefined;
+    const onKeyDown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const index = Number.parseInt(event.key, 10) - 1;
+      if (Number.isInteger(index) && index >= 0 && index < round.options.length) {
+        event.preventDefault();
+        onAnswer(index);
       }
     };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, result, round, onAnswer]);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, showResult, riddle, handleAnswerSelect]);
+  // Auto-continue, never left pending after the modal closes
+  useEffect(() => {
+    if (!open || !result) return undefined;
+    const id = setTimeout(() => continueRef.current?.(), RESULT_AUTO_MS);
+    return () => clearTimeout(id);
+  }, [open, result]);
 
-  if (!isOpen || !riddle) return null;
+  if (!open || !round) return null;
 
   const optionClass = (index) => {
     const classes = ['opt'];
-    if (!showResult) return classes.join(' ');
-
-    if (index === riddle.correctAnswer) classes.push('is-right');
-    else if (index === selectedAnswer) classes.push('is-wrong');
+    if (!result) return classes.join(' ');
+    if (index === result.correctIndex) classes.push('is-right');
+    else if (index === result.index) classes.push('is-wrong');
     else classes.push('is-dim');
-
     return classes.join(' ');
   };
 
+  const gameEnds = result && result.livesLeft <= 0;
+
   return (
-    <div className="scrim">
-      <div className="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="riddleTitle">
-        <div className="modal__hd">
-          <div>
-            <p>{TEXTS.RIDDLE_EYEBROW}</p>
-            <h3 id="riddleTitle">{TEXTS.RIDDLE_TITLE}</h3>
-          </div>
-          <span className="modal__clock">{timeLeft}s</span>
-        </div>
-
-        <div className="modal__bd">
-          <h4 className="riddle__q">{riddle.question}</h4>
-
-          <div className="opts">
-            {riddle.options.map((option, index) => (
-              <button
-                key={option}
-                type="button"
-                className={optionClass(index)}
-                onClick={() => handleAnswerSelect(index)}
-                disabled={showResult}
-              >
-                <span className="opt__n">{index + 1}</span>
-                <span>{option}</span>
-                {showResult && index === riddle.correctAnswer && <span className="opt__ico">✓</span>}
-                {showResult && index === selectedAnswer && index !== riddle.correctAnswer && (
-                  <span className="opt__ico">✕</span>
-                )}
-              </button>
+    <Modal
+      open
+      closable={false}
+      wide
+      tone={result ? (result.correct ? 'good' : 'bad') : 'default'}
+      eyebrow={`${TEXTS.RIDDLE_EYEBROW} · ${round.category}`}
+      title={TEXTS.RIDDLE_TITLE}
+      describedBy="riddleQuestion"
+      headerExtra={(
+        <div className="modal__chips">
+          <span className="chip chip--glass"><Icon name="pause" size={13} /> {TEXTS.RIDDLE_PAUSED}</span>
+          <span className="chip chip--glass" role="img" aria-label={`${lives} ${lives === 1 ? 'life' : 'lives'} left`}>
+            {Array.from({ length: GAME_CONFIG.STARTING_LIVES }, (_, i) => (
+              <Icon key={i} name="heart" size={13} className={i < lives ? 'heart heart--on' : 'heart'} />
             ))}
-          </div>
-
-          {showResult && (
-            <div className={`verdict ${isCorrect ? 'verdict--ok' : 'verdict--no'}`}>
-              <div className="verdict__t">
-                {isCorrect ? TEXTS.RIDDLE_CORRECT : TEXTS.RIDDLE_WRONG}
-              </div>
-              <p>
-                {isCorrect
-                  ? `+${GAME_CONFIG.POINTS_PER_RIDDLE} points and +${GAME_CONFIG.BONUS_TIME} seconds.`
-                  : `The answer was ${riddle.options[riddle.correctAnswer]}.`}
-              </p>
-              {isCorrect && <small>{TEXTS.RIDDLE_NEXT_ROUND}</small>}
-            </div>
-          )}
+          </span>
         </div>
+      )}
+      footer={result && (
+        <Button variant="primary" onClick={onContinue} data-autofocus>
+          {gameEnds ? TEXTS.RIDDLE_RESULTS : TEXTS.RIDDLE_CONTINUE}
+        </Button>
+      )}
+    >
+      <h3 className="riddle__q" id="riddleQuestion">{round.question}</h3>
+
+      <div className="opts" role="group" aria-label="Answers">
+        {round.options.map((option, index) => (
+          <button
+            key={option.text}
+            type="button"
+            className={optionClass(index)}
+            onClick={() => onAnswer(index)}
+            disabled={Boolean(result)}
+            aria-label={`${index + 1}. ${option.text}${result && index === result.correctIndex ? ' (correct answer)' : ''}`}
+          >
+            <span className="opt__n">{index + 1}</span>
+            <span className="opt__t">{option.text}</span>
+            {result && index === result.correctIndex && <Icon name="check" size={18} className="opt__ico" />}
+            {result && index === result.index && !result.correct && <Icon name="close" size={18} className="opt__ico" />}
+          </button>
+        ))}
       </div>
-    </div>
+
+      {result && (
+        <div className={`verdict ${result.correct ? 'verdict--ok' : 'verdict--no'}`} role="status">
+          <div className="verdict__t">{result.correct ? TEXTS.RIDDLE_CORRECT : TEXTS.RIDDLE_WRONG}</div>
+          <p>
+            {result.correct
+              ? `+${result.points} points${result.timeGained ? ` and +${result.timeGained} seconds` : ''}.`
+              : gameEnds
+                ? 'That was your last life.'
+                : `You lose a life. ${result.livesLeft} left.`}
+            {result.quick && (
+              <span className="chip chip--hot verdict__quick"><Icon name="bolt" size={12} /> Quick thinker</span>
+            )}
+          </p>
+          {round.why && <p className="verdict__why">{round.why}</p>}
+          <p className="verdict__clues">
+            <span>{TEXTS.RIDDLE_CLUES}</span>
+            {round.words.map((word) => <em key={word}>{word}</em>)}
+          </p>
+          <div className="verdict__bar" aria-hidden="true"><i style={{ animationDuration: `${RESULT_AUTO_MS}ms` }} /></div>
+        </div>
+      )}
+    </Modal>
   );
 };
 

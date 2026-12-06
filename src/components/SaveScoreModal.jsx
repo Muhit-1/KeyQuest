@@ -1,71 +1,62 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import Modal from './Modal';
+import Button from './Button';
 import { TEXTS, GAME_CONFIG } from '../constants/texts';
 
-const SaveScoreModal = ({ isOpen, score, defaultName = '', onSave, onSkip }) => {
-  const [inputName, setInputName] = useState(defaultName);
+const SaveScoreModal = ({ open, score, defaultName = '', onSave, onSkip }) => {
+  const [name, setName] = useState(defaultName);
   const [error, setError] = useState(null);
 
-  // Reset the field each time the modal opens, not on every parent render
-  useEffect(() => {
-    if (isOpen) {
-      setInputName(defaultName);
+  // Start each opening fresh (adjusting state during render, not in an effect)
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setName(defaultName);
       setError(null);
     }
-  }, [isOpen, defaultName]);
+  }
 
-  if (!isOpen) return null;
-
-  const handleSave = () => {
-    const result = onSave(inputName);
+  const submit = () => {
+    const result = onSave(name);
     if (result && !result.success) setError(result.error);
   };
 
   return (
-    <div className="scrim">
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
-        <div className="modal__hd">
-          <div>
-            <p>{TEXTS.SAVE_EYEBROW}</p>
-            <h3 id="saveTitle">{TEXTS.SAVE_SCORE_TITLE}</h3>
-          </div>
-          <button type="button" className="modal__x" onClick={onSkip} aria-label="Close">✕</button>
-        </div>
-
-        <div className="modal__bd">
-          <div className="big" style={{ fontFamily: 'var(--f-mono)', fontWeight: 700, fontSize: 52, color: 'var(--deep)', lineHeight: 1, marginBottom: 6 }}>
-            {score.toLocaleString()}
-          </div>
-          <p className="sub">Name this run to put it on the board.</p>
-
-          <div style={{ marginTop: 22 }}>
-            <input
-              className="field"
-              type="text"
-              value={inputName}
-              onChange={(e) => { setInputName(e.target.value); setError(null); }}
-              placeholder={TEXTS.ENTER_NAME_PLACEHOLDER}
-              maxLength={GAME_CONFIG.MAX_PLAYER_NAME_LENGTH}
-              autoFocus
-              onKeyDown={(e) => { if (e.key === 'Enter' && inputName.trim()) handleSave(); }}
-            />
-            {error && <p className="err">{error}</p>}
-          </div>
-
-          <div className="over__acts">
-            <button type="button" className="start start--sm" onClick={handleSave} disabled={!inputName.trim()}>
-              {TEXTS.SAVE_BUTTON}
-            </button>
-            <button type="button" className="btn" onClick={onSkip}>
-              {TEXTS.SKIP_BUTTON}
-            </button>
-          </div>
-
-          <div className="modal__ft">
-            <small>{TEXTS.BOARD_LOCAL_NOTE}</small>
-          </div>
-        </div>
+    <Modal
+      open={open}
+      onClose={onSkip}
+      eyebrow={TEXTS.SAVE_EYEBROW}
+      title={TEXTS.SAVE_SCORE_TITLE}
+      footer={(
+        <>
+          <Button variant="quiet" onClick={onSkip}>{TEXTS.SKIP_BUTTON}</Button>
+          <Button variant="primary" onClick={submit} disabled={!name.trim()}>{TEXTS.SAVE_BUTTON}</Button>
+        </>
+      )}
+    >
+      <div className="save">
+        <div className="save__score">{score.toLocaleString()}</div>
+        <p className="sub">{TEXTS.SAVE_SUB}</p>
+        <label className="sr-only" htmlFor="playerName">Your name</label>
+        <input
+          id="playerName"
+          className="field"
+          type="text"
+          value={name}
+          onChange={(e) => { setName(e.target.value); setError(null); }}
+          placeholder={TEXTS.ENTER_NAME_PLACEHOLDER}
+          maxLength={GAME_CONFIG.MAX_PLAYER_NAME_LENGTH}
+          autoComplete="nickname"
+          data-autofocus
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'nameError' : undefined}
+          onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) submit(); }}
+        />
+        {error && <p className="err" id="nameError" role="alert">{error}</p>}
+        <p className="note">{TEXTS.BOARD_LOCAL_NOTE}</p>
       </div>
-    </div>
+    </Modal>
   );
 };
 

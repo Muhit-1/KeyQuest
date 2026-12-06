@@ -1,13 +1,16 @@
 import React from 'react';
-import { TEXTS } from '../constants/texts';
+import Icon from './Icon';
+import { TEXTS, GAME_CONFIG } from '../constants/texts';
+import { MAX_MULTIPLIER } from '../game/scoring';
 
 /**
- * The word the player has to type, as underlined slots.
- *
- * The target word is ALWAYS shown exactly as it is spelled - a wrong key never
- * replaces a letter. A mistake only turns the current slot red and nudges it.
+ * The word to type, as underlined slots. It is ALWAYS shown spelled correctly:
+ * a wrong key never replaces a letter, it only turns the current slot red.
  */
-const WordDisplay = ({ currentWord = '', typedText = '', hasError = false, nextWord = '' }) => {
+const WordDisplay = ({
+  currentWord = '', typedText = '', hasError = false, nextWord = '',
+  streak = 0, multiplier = 1, showClueHint = false
+}) => {
   const slotClass = (index) => {
     const classes = ['slot'];
     if (index < typedText.length) classes.push('done');
@@ -18,19 +21,35 @@ const WordDisplay = ({ currentWord = '', typedText = '', hasError = false, nextW
     return classes.join(' ');
   };
 
+  const intoLevel = multiplier >= MAX_MULTIPLIER ? GAME_CONFIG.COMBO_STEP : streak % GAME_CONFIG.COMBO_STEP;
+
   return (
     <>
-      <div className="target">
+      <div
+        className={`target${hasError ? ' target--hurt' : ''}`}
+        role="group"
+        aria-label={`Type the word ${currentWord}. ${typedText.length} of ${currentWord.length} letters typed.`}
+      >
         {[...currentWord].map((char, index) => (
-          // eslint-disable-next-line react/no-array-index-key
-          <span className={slotClass(index)} key={`${currentWord}-${index}`}>
+          <span className={slotClass(index)} key={`${currentWord}-${index}`} aria-hidden="true">
             {char}
           </span>
         ))}
       </div>
 
-      <div className="count">
-        <b>{typedText.length}</b> / {currentWord.length} {TEXTS.CHARACTERS_LABEL}
+      <div className="meta-row">
+        <span className="count">
+          <b>{typedText.length}</b> / {currentWord.length} {TEXTS.CHARACTERS_LABEL}
+        </span>
+        <span className={`combo combo--x${multiplier}`} title="Flawless words in a row raise your multiplier">
+          <Icon name="flame" size={14} />
+          <span>{TEXTS.COMBO_LABEL} ×{multiplier}</span>
+          <span className="combo__pips" aria-hidden="true">
+            {Array.from({ length: GAME_CONFIG.COMBO_STEP }, (_, i) => (
+              <i key={i} className={i < intoLevel ? 'on' : ''} />
+            ))}
+          </span>
+        </span>
       </div>
 
       {nextWord && (
@@ -39,6 +58,7 @@ const WordDisplay = ({ currentWord = '', typedText = '', hasError = false, nextW
           <span className="queue__v">{nextWord}</span>
         </div>
       )}
+      {showClueHint && <p className="clue-hint">{TEXTS.CLUE_HINT}</p>}
     </>
   );
 };

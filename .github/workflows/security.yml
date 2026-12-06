@@ -31,35 +31,11 @@ jobs:
 
     - name: Run ESLint
       run: npm run lint
-      continue-on-error: true
 
+    # The Create React App advisories are gone since the move to Vite, so the
+    # audit is a hard gate again.
     - name: Run npm audit
-      run: |
-        npm audit --audit-level=moderate
-        npm audit --json > audit-results.json || true
-      continue-on-error: true
-
-    - name: Upload audit results
-      uses: actions/upload-artifact@v4
-      with:
-        name: audit-results
-        path: audit-results.json
-        retention-days: 30
-
-    # Reported, not enforced. Every current advisory comes from react-scripts'
-    # build-time tree (webpack-dev-server, jest, postcss tooling); none of it is
-    # bundled into the browser build. Note that --omit=dev does not filter these
-    # out, because create-react-app places react-scripts in "dependencies".
-    # Review this output on every run and re-enable the gate once react-scripts
-    # is replaced (Vite) or its tree is clean.
-    - name: Report high/critical vulnerabilities
-      continue-on-error: true
-      run: |
-        if npm audit --audit-level=high; then
-          echo "No high or critical vulnerabilities found"
-        else
-          echo "High or critical vulnerabilities detected - review the audit artifact above"
-        fi
+      run: npm audit --audit-level=moderate
 
   codeql-analysis:
     name: CodeQL Analysis

@@ -44,7 +44,7 @@ If you discover a security vulnerability:
 
 ### Automated Checks
 The CI pipeline (`.github/workflows/security.yml`) runs:
-- **npm audit**: Dependency vulnerability scanning (reported, not gated - the current advisories all come from react-scripts' build-time tree and are never bundled into the browser build)
+- **npm audit**: Dependency vulnerability scanning, a hard gate in CI (the build runs on Vite, so the old Create React App advisories are gone)
 - **CodeQL**: Static analysis
 - **TruffleHog**: Secret scanning across git history
 - **Dependency Review**: License and vulnerability checks on pull requests

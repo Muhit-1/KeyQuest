@@ -143,7 +143,7 @@ The seed is the UTC date, so everyone gets the same riddles, words and answer or
 
 ### Prerequisites
 
-- Node.js 18 or newer
+- Node.js 22.12 or newer (24 recommended)
 - npm
 
 ### Install and run

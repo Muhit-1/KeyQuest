@@ -5,7 +5,7 @@
   "type": "module",
   "homepage": "https://muhit-1.github.io/KeyQuest",
   "engines": {
-    "node": ">=18"
+    "node": ">=22.12"
   },
   "scripts": {
     "start": "vite",

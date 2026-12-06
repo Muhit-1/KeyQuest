@@ -301,13 +301,7 @@ The scoreboard is deliberately **not authoritative**. It is a personal record, n
 
 The output of `npm run build` is a static site that uses relative URLs, so it works from `https://user.github.io/KeyQuest/` or any other path.
 
-**GitHub Pages:**
-
-```bash
-npm run deploy
-```
-
-This builds and publishes `build/` to the `gh-pages` branch.
+**GitHub Pages (automatic):** every push to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `build/`. One-time setup: repository **Settings → Pages → Source → GitHub Actions**. You can also re-run it from the Actions tab (**Run workflow**).
 
 **Netlify / Cloudflare Pages:** build command `npm run build`, publish directory `build`. `public/_headers` is picked up automatically.
 
@@ -338,10 +332,9 @@ See [SECURITY.md](./SECURITY.md) and [SECURITY_CHECKLIST.md](./SECURITY_CHECKLIS
 | `npm test` | Run the Vitest suite once |
 | `npm run test:watch` | Vitest in watch mode |
 | `npm run lint` | ESLint over `src/` |
-| `npm run deploy` | Build and publish to GitHub Pages |
 | `npm run security:check` | Lint + audit |
 
-CI (`.github/workflows/ci.yml`) runs lint, tests and a build on every push and pull request.
+CI (`.github/workflows/ci.yml`) runs lint, tests and a build on every push and pull request. Deploys happen in `deploy.yml`.
 
 ---
 

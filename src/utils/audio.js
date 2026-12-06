@@ -190,7 +190,8 @@ export const sounds = {
     if (!a) return;
     const lift = semitones((mult - 1) * 2);
     bell(a, 659.25 * lift, 0, 0.12, 0.5);
-    bell(a, 987.77 * lift, 0.07, 0.11, 0.6);
+    // A passage has dozens of words: only a running combo earns the second note
+    if (mult > 1) bell(a, 987.77 * lift, 0.07, 0.11, 0.6);
   },
 
   /** Combo level up: a quick sparkle arpeggio. */

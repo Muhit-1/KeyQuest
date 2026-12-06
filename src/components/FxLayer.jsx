@@ -7,10 +7,12 @@ let seq = 0;
 const CONFETTI_COLORS = ['#2bb3d1', '#0e5f7d', '#12855f', '#f2b134', '#e2483d', '#ffffff'];
 
 const anchor = () => {
-  const el = document.querySelector('.target');
+  // The character being typed: score pop-ups rise from right where your eyes are
+  const el = document.querySelector('.passage .c.now') || document.querySelector('.passage');
   if (!el) return { x: window.innerWidth / 2, y: window.innerHeight * 0.35 };
   const r = el.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top };
+  const left = Math.min(Math.max(r.left + r.width / 2, 80), window.innerWidth - 80);
+  return { x: left, y: Math.max(r.top, 70) };
 };
 
 const burst = (x, y, count) =>
@@ -55,6 +57,7 @@ const FxLayer = () => {
         const { x, y } = anchor();
         const list = [float(`+${event.points}${event.mult > 1 ? ` ×${event.mult}` : ''}`, event.flawless ? 'good' : 'plain', x, y - 6)];
         if (event.levelUp) list.push(float(`Combo ×${event.mult + 1}!`, 'hot', x, y - 52, 1300));
+        if (event.perfect) list.push(float(`Perfect passage +${event.bonus}`, 'hot', x, y - 90, 1500));
         add(list);
       } else if (event.type === 'miss' && event.hadCombo) {
         const { x, y } = anchor();

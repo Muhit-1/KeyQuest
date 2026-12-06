@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Rail from './components/Rail';
 import MenuScreen from './components/MenuScreen';
-import WordDisplay from './components/WordDisplay';
+import PassageDisplay from './components/PassageDisplay';
 import Keyboard from './components/Keyboard';
 import RiddleModal from './components/RiddleModal';
 import PauseModal from './components/PauseModal';
@@ -14,14 +14,14 @@ import Announcer from './components/Announcer';
 import Footer from './components/Footer';
 import { StoreContext, useGameState } from './hooks/GameContext';
 import { useGameEffects, useGlobalShortcuts } from './hooks/useGameEffects';
-import { createGameStore, clampDuration } from './game/store';
+import { createGameStore } from './game/store';
 import { PHASE } from './game/reducer';
-import { multiplierFor, calcWpm } from './game/scoring';
+import { multiplierFor, calcWpm, calcAccuracy } from './game/scoring';
 import { getBestScore, getPlayerName, saveScore } from './utils/leaderboard';
 import { getDaily, getProfile } from './utils/profile';
 import { validatePlayerName } from './utils/security';
 import { isMuted, setMuted, onMuteChange } from './utils/audio';
-import { TEXTS, GAME_CONFIG } from './constants/texts';
+import { GAME_CONFIG } from './constants/texts';
 
 const Game = ({ store }) => {
   const state = useGameState();
@@ -117,12 +117,11 @@ const Game = ({ store }) => {
   // Derived values
   const menuData = isMenu ? { daily: getDaily(), profile: getProfile() } : null;
 
-  const word = state.round?.words[state.wordIdx] ?? '';
-  const nextWord = state.round?.words[state.wordIdx + 1] ?? '';
   const mult = multiplierFor(state.streak);
-  const liveWpm = calcWpm(state.charsCleared + state.typed.length, state.activeMs);
-  const displayedTime = isMenu ? (mode === 'daily' ? GAME_CONFIG.DAILY_DURATION : clampDuration(selectedTime)) : state.timeLeft;
-  const hintKey = isPlaying && !paused ? (word[state.typed.length] || '') : '';
+  const nextChar = state.round?.passage[state.pos] ?? '';
+  const hintChar = isPlaying && !paused ? nextChar : '';
+  const liveWpm = calcWpm(state.charsCleared, state.activeMs);
+  const liveAccuracy = calcAccuracy(state.correctKeys, state.wrongKeys);
 
   return (
     <>
@@ -130,7 +129,6 @@ const Game = ({ store }) => {
         <Rail
           state={state}
           best={best}
-          displayedTime={displayedTime}
           muted={muted}
           onToggleMute={toggleMute}
           onScores={() => setShowScores(true)}
@@ -158,33 +156,18 @@ const Game = ({ store }) => {
 
         {inRun && (
           <main className="stage">
-            <WordDisplay
-              currentWord={word}
-              typedText={state.typed}
+            <PassageDisplay
+              round={state.round}
+              pos={state.pos}
               hasError={state.hasError}
-              nextWord={nextWord}
               streak={state.streak}
               multiplier={mult}
-              showClueHint={state.roundNo === 1 && state.wordIdx === 0 && state.typed === ''}
+              wpm={liveWpm}
+              accuracy={liveAccuracy}
+              showHint={state.roundNo === 1 && state.pos === 0}
             />
 
-            <Keyboard disabled={!isPlaying || paused} hintKey={hintKey} />
-
-            <div className="run">
-              <div className="rail-line">
-                <i style={{ width: `${word.length ? (state.typed.length / word.length) * 100 : 0}%` }} />
-              </div>
-              <span className="run__k">
-                {TEXTS.ROUND_LABEL} <b>{state.roundNo}</b> of {state.riddlesTotal}
-                &nbsp;·&nbsp; {TEXTS.WORD_LABEL} <b>{Math.min(state.wordIdx + 1, state.round?.words.length ?? 0)}</b> of {state.round?.words.length ?? 0}
-                &nbsp;·&nbsp; <b>{liveWpm || '–'}</b> WPM
-              </span>
-              <div className="pips">
-                {state.round?.words.map((w, index) => (
-                  <span className={`pip${index <= state.wordIdx ? ' on' : ''}`} key={`${w}-${index}`} />
-                ))}
-              </div>
-            </div>
+            <Keyboard disabled={!isPlaying || paused} hintChar={hintChar} />
           </main>
         )}
 
@@ -204,11 +187,12 @@ const Game = ({ store }) => {
       </div>
 
       <RiddleModal
+        key={`${state.runId}-${state.roundNo}`}
         open={isRiddle}
         round={state.round}
         result={state.riddleResult}
         lives={state.lives}
-        onAnswer={(index) => store.answer(index)}
+        onAnswer={(index, peeked) => store.answer(index, peeked)}
         onContinue={() => store.next()}
       />
       <PauseModal

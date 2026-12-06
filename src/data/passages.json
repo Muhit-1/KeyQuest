@@ -1,0 +1,454 @@
+{
+  "passages": [
+  {
+    "id": 1,
+    "category": "Dialogue",
+    "passage": "Mia: Did you bring the umbrella? Leo: No, I brought sunglasses. Mia: It is pouring! Leo: Then I am ready for the wrong weather.",
+    "question": "What did Leo bring?",
+    "options": ["Sunglasses","An umbrella","A raincoat","A hat"],
+    "correctAnswer": 0,
+    "why": "Leo brought sunglasses instead of an umbrella."
+  },
+  {
+    "id": 2,
+    "category": "Fact",
+    "passage": "Honey never spoils. Archaeologists have found edible honey in ancient Egyptian tombs, thousands of years old.",
+    "question": "Where was edible ancient honey found?",
+    "options": ["Egyptian tombs","Roman bathhouses","Viking ships","Greek temples"],
+    "correctAnswer": 0,
+    "why": "The passage says edible honey was found in ancient Egyptian tombs."
+  },
+  {
+    "id": 3,
+    "category": "Puzzle",
+    "passage": "Tom is taller than Sam. Sam is taller than Lee. Lee is taller than Ana.",
+    "question": "Who is the shortest?",
+    "options": ["Ana","Lee","Sam","Tom"],
+    "correctAnswer": 0,
+    "why": "Tom > Sam > Lee > Ana, so Ana is shortest."
+  },
+  {
+    "id": 4,
+    "category": "Story",
+    "passage": "The old lighthouse keeper climbed the stairs every night at dusk, lit the lamp, and waved at the passing ships, though none ever waved back.",
+    "question": "When did the keeper light the lamp?",
+    "options": ["At dusk","At dawn","At noon","At midnight"],
+    "correctAnswer": 0,
+    "why": "He lit the lamp every night at dusk."
+  },
+  {
+    "id": 5,
+    "category": "Quote",
+    "passage": "To be, or not to be, that is the question.",
+    "question": "Which Shakespeare play opens this famous speech?",
+    "options": ["Hamlet","Macbeth","Othello","King Lear"],
+    "correctAnswer": 0,
+    "why": "These are the first words of Hamlet's best-known soliloquy."
+  },
+  {
+    "id": 6,
+    "category": "Fact",
+    "passage": "Octopuses have three hearts. Two pump blood through the gills, and one pumps it around the rest of the body.",
+    "question": "How many hearts does an octopus have?",
+    "options": ["Three","Two","Four","Eight"],
+    "correctAnswer": 0,
+    "why": "Two gill hearts plus one body heart makes three."
+  },
+  {
+    "id": 7,
+    "category": "Dialogue",
+    "passage": "Sara: I saved you a seat at the front. Dan: Thanks, but I am running late. Sara: Then I will keep it warm until you arrive.",
+    "question": "Where did Sara save a seat?",
+    "options": ["At the front","At the back","By the window","Near the door"],
+    "correctAnswer": 0,
+    "why": "Sara saved a seat at the front."
+  },
+  {
+    "id": 8,
+    "category": "Puzzle",
+    "passage": "A farmer has seventeen sheep. All but nine run away. The rest stay in the field.",
+    "question": "How many sheep are left in the field?",
+    "options": ["Nine","Eight","Seventeen","Zero"],
+    "correctAnswer": 0,
+    "why": "All but nine ran away, so nine remain."
+  },
+  {
+    "id": 9,
+    "category": "Fact",
+    "passage": "Bananas are berries, but strawberries are not. Botanists define a berry as a fruit that grows from a single flower with one ovary.",
+    "question": "Which of these is a berry for botanists?",
+    "options": ["A banana","A strawberry","A raspberry","A blackberry"],
+    "correctAnswer": 0,
+    "why": "Bananas count as berries; strawberries do not."
+  },
+  {
+    "id": 10,
+    "category": "Story",
+    "passage": "Nora planted a single seed in a cracked teacup. By spring, a tiny green shoot pushed out of the chipped porcelain.",
+    "question": "What did Nora plant the seed in?",
+    "options": ["A cracked teacup","A flower pot","A tin can","A garden bed"],
+    "correctAnswer": 0,
+    "why": "She planted the seed in a cracked teacup."
+  },
+  {
+    "id": 11,
+    "category": "Dialogue",
+    "passage": "Priya: The meeting starts at three, right? Omar: No, they moved it to four because the projector broke. Priya: So I have an hour for lunch! Omar: Yes, but the sandwich shop closes at three thirty.",
+    "question": "Why was the meeting moved?",
+    "options": ["The projector broke","The boss was sick","The room was full","The power went out"],
+    "correctAnswer": 0,
+    "why": "Omar says it moved because the projector broke."
+  },
+  {
+    "id": 12,
+    "category": "Fact",
+    "passage": "Lightning is about five times hotter than the surface of the sun. The air around a bolt heats up so quickly that it expands with a boom, which we hear as thunder.",
+    "question": "What causes the sound of thunder?",
+    "options": ["Superheated air expanding","Clouds colliding","Wind through the clouds","Rain hitting the ground"],
+    "correctAnswer": 0,
+    "why": "Lightning heats the air so fast that it expands with a boom."
+  },
+  {
+    "id": 13,
+    "category": "Story",
+    "passage": "On the morning of the big race, Jin discovered a hole in his left shoe. He stuffed it with a folded sock, tied the laces extra tight, and still crossed the finish line second.",
+    "question": "Where did Jin finish?",
+    "options": ["Second","First","Third","Last"],
+    "correctAnswer": 0,
+    "why": "Jin crossed the finish line second."
+  },
+  {
+    "id": 14,
+    "category": "Dialogue",
+    "passage": "Customer: Excuse me, this soup is cold. Waiter: I am sorry, I will bring a hot bowl right away. Customer: And could I have a spoon this time? Waiter: Of course, and some extra bread.",
+    "question": "What extra did the waiter offer?",
+    "options": ["Extra bread","A dessert","A drink","A discount"],
+    "correctAnswer": 0,
+    "why": "The waiter promised a hot bowl, a spoon and extra bread."
+  },
+  {
+    "id": 15,
+    "category": "Fact",
+    "passage": "The Great Wall of China was built over many centuries by different dynasties. Contrary to a popular myth, it is not visible to the naked eye from the Moon.",
+    "question": "What does the passage say about seeing the Wall from the Moon?",
+    "options": ["You cannot see it with the naked eye","It glows at night","It is the only visible structure","You can see it clearly"],
+    "correctAnswer": 0,
+    "why": "The popular myth is false: the Wall is not visible from the Moon."
+  },
+  {
+    "id": 16,
+    "category": "Puzzle",
+    "passage": "Three friends share a pizza cut into eight slices. Ava eats two slices, Ben eats three slices, and Cleo eats the rest. Nobody takes seconds.",
+    "question": "How many slices did Cleo eat?",
+    "options": ["Three","Two","Four","One"],
+    "correctAnswer": 0,
+    "why": "Eight minus two minus three leaves three."
+  },
+  {
+    "id": 17,
+    "category": "Story",
+    "passage": "A fox once saw a bunch of grapes hanging high on a vine. He jumped again and again but could not reach them. At last he walked away, muttering that the grapes were probably sour anyway.",
+    "question": "What did the fox say about the grapes?",
+    "options": ["They were probably sour","They were too small","They were rotten","They were stolen"],
+    "correctAnswer": 0,
+    "why": "Unable to reach them, the fox claimed the grapes were probably sour."
+  },
+  {
+    "id": 18,
+    "category": "Fact",
+    "passage": "A day on Venus is longer than its year. Venus spins so slowly that one rotation takes about two hundred and forty-three Earth days, while it circles the sun in about two hundred and twenty-five.",
+    "question": "On Venus, which is longer?",
+    "options": ["A day is longer than a year","A year is longer than a day","They are equal","Neither is measured"],
+    "correctAnswer": 0,
+    "why": "243 Earth days to rotate versus 225 to orbit the sun."
+  },
+  {
+    "id": 19,
+    "category": "Dialogue",
+    "passage": "Tourist: Excuse me, how do I get to the train station? Local: Walk two blocks past the bakery, then turn left at the fountain. Tourist: Is it far? Local: Not at all, about five minutes on foot.",
+    "question": "Where should the tourist turn left?",
+    "options": ["At the fountain","At the bakery","At the bank","At the park"],
+    "correctAnswer": 0,
+    "why": "The local says to turn left at the fountain."
+  },
+  {
+    "id": 20,
+    "category": "Story",
+    "passage": "Every Sunday, Grandpa baked a loaf of cinnamon bread and left the first slice on the windowsill for the neighbor's cat. The cat never said thank you, but it never missed a Sunday either.",
+    "question": "Who gets the first slice?",
+    "options": ["The neighbor's cat","Grandpa","The neighbor","Grandma"],
+    "correctAnswer": 0,
+    "why": "The first slice goes on the windowsill for the neighbor's cat."
+  },
+  {
+    "id": 21,
+    "category": "Fact",
+    "passage": "Sound travels faster in water than in air, roughly four times as fast. That is why whales can communicate across huge distances in the ocean.",
+    "question": "About how much faster does sound travel in water than in air?",
+    "options": ["Four times","Twice","Ten times","Half as fast"],
+    "correctAnswer": 0,
+    "why": "The passage says roughly four times as fast."
+  },
+  {
+    "id": 22,
+    "category": "Puzzle",
+    "passage": "A clock chimes once at one o'clock, twice at two o'clock, and so on up to twelve times at twelve o'clock. At half past each hour, it chimes exactly once.",
+    "question": "How many times does it chime at three o'clock?",
+    "options": ["Three","One","Six","Two"],
+    "correctAnswer": 0,
+    "why": "It chimes the number of the hour, so three times."
+  },
+  {
+    "id": 23,
+    "category": "Dialogue",
+    "passage": "Zoe: I think we are lost. Max: We are not lost, we are exploring. Zoe: The map says the lake is north of the campsite. Max: And the sun sets in the west, which means the lake is on our right. Zoe: Max, the sun has not set yet. Max: Then we have plenty of time to find it.",
+    "question": "What does Zoe point out about the sun?",
+    "options": ["It has not set yet","It is too bright","It is behind the clouds","It is rising"],
+    "correctAnswer": 0,
+    "why": "Zoe says the sun has not set yet."
+  },
+  {
+    "id": 24,
+    "category": "Story",
+    "passage": "When the village well ran dry, everyone blamed the drought. Only young Tala noticed that the goats gathered every morning near the old olive tree on the hill. She followed them, dug beneath the roots, and found a cool spring hidden underground. By evening, the whole village was carrying buckets up the hill, and the goats were no longer alone.",
+    "question": "How did Tala find the spring?",
+    "options": ["By following the goats","With an old map","By asking the elders","By digging at random"],
+    "correctAnswer": 0,
+    "why": "Tala noticed the goats gathering by the olive tree and followed them."
+  },
+  {
+    "id": 25,
+    "category": "Fact",
+    "passage": "The human heart beats about one hundred thousand times a day, pumping blood through roughly sixty thousand miles of vessels. If you stretched every blood vessel in one body end to end, the line could wrap around the Earth more than twice.",
+    "question": "How many times could the vessels wrap around the Earth?",
+    "options": ["More than twice","Exactly once","Ten times","Half a time"],
+    "correctAnswer": 0,
+    "why": "Sixty thousand miles is more than two trips around the Earth."
+  },
+  {
+    "id": 26,
+    "category": "Dialogue",
+    "passage": "Chef: Table five is asking for the vegetarian special again. Cook: We are out of mushrooms, so I will use roasted peppers instead. Chef: Will they notice? Cook: Only if they are looking for mushrooms. Chef: Fine, but add extra basil to hide the change. Cook: Already in the pan.",
+    "question": "What replaced the mushrooms?",
+    "options": ["Roasted peppers","Spinach","Tofu","Potatoes"],
+    "correctAnswer": 0,
+    "why": "The cook substitutes roasted peppers for the mushrooms."
+  },
+  {
+    "id": 27,
+    "category": "Fact",
+    "passage": "Sharks have existed for more than four hundred million years, which means they are older than trees. They have no bones at all. Their skeletons are made of cartilage, the same flexible material that shapes your nose and ears.",
+    "question": "What are shark skeletons made of?",
+    "options": ["Cartilage","Bone","Shell","Scales"],
+    "correctAnswer": 0,
+    "why": "Shark skeletons are cartilage, like human noses and ears."
+  },
+  {
+    "id": 28,
+    "category": "Story",
+    "passage": "Marcus stood at the edge of the diving board for ten full minutes. Below him, the pool glittered, and his little sister cheered from the water. He closed his eyes, counted to three, and stepped forward. The splash was enormous, and the whole crowd laughed, but nobody laughed louder than Marcus himself.",
+    "question": "Who cheered from the pool?",
+    "options": ["His little sister","His coach","His father","A lifeguard"],
+    "correctAnswer": 0,
+    "why": "Marcus's little sister cheered from the water."
+  },
+  {
+    "id": 29,
+    "category": "Puzzle",
+    "passage": "Four runners finished a race. Finn finished ahead of Dev. Dev finished ahead of Ella. Gia finished last, and nobody tied.",
+    "question": "Who finished second?",
+    "options": ["Dev","Finn","Ella","Gia"],
+    "correctAnswer": 0,
+    "why": "The order is Finn, Dev, Ella, Gia."
+  },
+  {
+    "id": 30,
+    "category": "Fact",
+    "passage": "Honeybees communicate by dancing. When a forager finds flowers, she returns to the hive and performs a waggle dance. The angle of the dance shows the direction of the flowers relative to the sun, and the length of the waggle shows how far away they are.",
+    "question": "What does the length of the waggle show?",
+    "options": ["The distance to the flowers","How many bees are needed","The time of day","The type of flower"],
+    "correctAnswer": 0,
+    "why": "Waggle length tells the other bees how far away the flowers are."
+  },
+  {
+    "id": 31,
+    "category": "Dialogue",
+    "passage": "Grandma: Why are you staring at your phone instead of eating? Kai: I am checking the recipe, Grandma. Grandma: I have been making this stew for fifty years and never needed a screen. Kai: Okay, what is the secret ingredient? Grandma: A pinch of patience, and one bay leaf.",
+    "question": "What is Grandma's secret ingredient?",
+    "options": ["Patience and a bay leaf","Garlic","Red wine","Cinnamon"],
+    "correctAnswer": 0,
+    "why": "Grandma says a pinch of patience and one bay leaf."
+  },
+  {
+    "id": 32,
+    "category": "Quote",
+    "passage": "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.",
+    "question": "To what was the new nation dedicated?",
+    "options": ["The proposition that all men are created equal","Conquering new land","Building a great army","Freedom from taxes"],
+    "correctAnswer": 0,
+    "why": "From the opening of the Gettysburg Address."
+  },
+  {
+    "id": 33,
+    "category": "Quote",
+    "passage": "All the world's a stage, and all the men and women merely players. They have their exits and their entrances, and one man in his time plays many parts.",
+    "question": "In this speech, what are men and women compared to?",
+    "options": ["Players on a stage","Soldiers in a battle","Travelers on a road","Leaves on a tree"],
+    "correctAnswer": 0,
+    "why": "Shakespeare compares people to actors on a stage."
+  },
+  {
+    "id": 34,
+    "category": "Quote",
+    "passage": "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness.",
+    "question": "Which author opened a famous novel with these lines?",
+    "options": ["Charles Dickens","Jane Austen","Mark Twain","Herman Melville"],
+    "correctAnswer": 0,
+    "why": "They open A Tale of Two Cities by Charles Dickens."
+  },
+  {
+    "id": 35,
+    "category": "Story",
+    "passage": "A hare mocked a tortoise for being slow, so the tortoise challenged him to a race. The hare sprinted ahead, grew confident, and took a nap beside the road. The tortoise plodded on without stopping and crossed the finish line first.",
+    "question": "Why did the hare lose the race?",
+    "options": ["He fell asleep","He got lost","He tripped","He was disqualified"],
+    "correctAnswer": 0,
+    "why": "He took a nap while the tortoise kept going."
+  },
+  {
+    "id": 36,
+    "category": "Quote",
+    "passage": "But soft, what light through yonder window breaks? It is the east, and Juliet is the sun.",
+    "question": "Who does Romeo compare to the sun?",
+    "options": ["Juliet","The moon","Mercutio","The nurse"],
+    "correctAnswer": 0,
+    "why": "Romeo calls Juliet the sun."
+  },
+  {
+    "id": 37,
+    "category": "Fact",
+    "passage": "The Sahara is not the largest desert on Earth. That title belongs to Antarctica, because a desert is defined by how little precipitation it receives, not by how hot it is.",
+    "question": "How does the passage define a desert?",
+    "options": ["By how little precipitation it gets","By high temperatures","By the amount of sand","By a lack of animals"],
+    "correctAnswer": 0,
+    "why": "A desert is defined by low precipitation, which is why Antarctica counts."
+  },
+  {
+    "id": 38,
+    "category": "Fact",
+    "passage": "Mount Everest grows slightly taller each year because the tectonic plates beneath it keep pushing upward. Meanwhile, the Dead Sea shore, the lowest dry land on Earth, keeps dropping as the water level falls.",
+    "question": "Why does Mount Everest keep growing?",
+    "options": ["Tectonic plates push upward","Snow keeps piling up","Volcanic eruptions","Heat expands the rock"],
+    "correctAnswer": 0,
+    "why": "The plates beneath Everest keep pushing upward."
+  },
+  {
+    "id": 39,
+    "category": "Dialogue",
+    "passage": "Teacher: Why is your homework wet? Student: My water bottle leaked inside my backpack. Teacher: And why does it smell like pizza? Student: The pizza was in the backpack too.",
+    "question": "What else was in the backpack?",
+    "options": ["Pizza","A sandwich","A banana","Soup"],
+    "correctAnswer": 0,
+    "why": "The student says the pizza was in the backpack too."
+  },
+  {
+    "id": 40,
+    "category": "Story",
+    "passage": "The rooftop garden had one rule: no one waters the tomatoes before sunrise. Isla broke it once, and the plants drooped for a week. After that, she set an alarm for six thirty and never skipped it again.",
+    "question": "What happened when Isla watered before sunrise?",
+    "options": ["The plants drooped","The tomatoes ripened early","A storm began","The garden flooded"],
+    "correctAnswer": 0,
+    "why": "The plants drooped for a week."
+  },
+  {
+    "id": 41,
+    "category": "Puzzle",
+    "passage": "A library has three floors. Fiction is on the top floor, and history is on the bottom floor. Science sits between them, and the cafe shares a floor with history.",
+    "question": "Which floor is science on?",
+    "options": ["The middle floor","The top floor","The bottom floor","The roof"],
+    "correctAnswer": 0,
+    "why": "Science sits between the top and bottom floors."
+  },
+  {
+    "id": 42,
+    "category": "Fact",
+    "passage": "Wombats produce cube-shaped droppings, which stop them from rolling away. They use these cubes to mark territory on rocks and logs.",
+    "question": "What keeps wombat droppings from rolling away?",
+    "options": ["Their cube shape","A sticky coating","Being heavy","Being wet"],
+    "correctAnswer": 0,
+    "why": "The cube shape stops them from rolling."
+  },
+  {
+    "id": 43,
+    "category": "Dialogue",
+    "passage": "Pilot: Tower, are we cleared for landing? Tower: Affirmative, runway two seven. Pilot: Copy that, descending now. Tower: Welcome home, and watch the crosswind.",
+    "question": "Which runway was the pilot cleared for?",
+    "options": ["Runway two seven","Runway one eight","Runway nine","Runway three six"],
+    "correctAnswer": 0,
+    "why": "The tower clears the pilot for runway two seven."
+  },
+  {
+    "id": 44,
+    "category": "Fact",
+    "passage": "Water boils at a lower temperature at high altitude because the air pressure is lower. At the top of a tall mountain, a pot of water boils well below one hundred degrees Celsius, which is why food takes longer to cook there.",
+    "question": "Why does food cook slowly on tall mountains?",
+    "options": ["Water boils at a lower temperature","The air is colder","Pots are lighter","Fires burn weaker"],
+    "correctAnswer": 0,
+    "why": "Lower air pressure means a lower boiling point."
+  },
+  {
+    "id": 45,
+    "category": "Puzzle",
+    "passage": "Ruby has twice as many marbles as Sam. Sam has three more marbles than Tia. Tia has five marbles.",
+    "question": "How many marbles does Ruby have?",
+    "options": ["Sixteen","Eight","Ten","Thirteen"],
+    "correctAnswer": 0,
+    "why": "Tia has five, Sam has eight, and Ruby has sixteen."
+  },
+  {
+    "id": 46,
+    "category": "Story",
+    "passage": "After the storm, the beach was covered in starfish. A boy walked along the shore, picking them up one by one and tossing them back into the sea. A man laughed and said he could not save them all. The boy smiled and said it mattered to the one he threw.",
+    "question": "What was the boy doing?",
+    "options": ["Throwing starfish back into the sea","Collecting shells","Building a sandcastle","Fishing"],
+    "correctAnswer": 0,
+    "why": "He picked up starfish one by one and returned them to the sea."
+  },
+  {
+    "id": 47,
+    "category": "Dialogue",
+    "passage": "Detective: Where were you at nine last night? Suspect: At the cinema. Detective: Which film? Suspect: The one about the penguin detective. Detective: That film was cancelled yesterday.",
+    "question": "Why did the detective doubt the suspect?",
+    "options": ["The film was cancelled","There were no tickets","He lied about the time","The cinema was closed"],
+    "correctAnswer": 0,
+    "why": "The detective points out that the film was cancelled."
+  },
+  {
+    "id": 48,
+    "category": "Fact",
+    "passage": "Cats cannot taste sweetness. A gene that helps detect sugar is broken in all cats, so they rely on other senses to choose food.",
+    "question": "What can cats not taste?",
+    "options": ["Sweetness","Salt","Bitterness","Sourness"],
+    "correctAnswer": 0,
+    "why": "A broken gene means cats cannot taste sweetness."
+  },
+  {
+    "id": 49,
+    "category": "Fact",
+    "passage": "Coral reefs cover less than one percent of the ocean floor, yet they support about a quarter of all marine species. Warming seas can make corals turn white, a process called bleaching.",
+    "question": "About what share of marine species depend on reefs?",
+    "options": ["About a quarter","Almost all","One percent","Half"],
+    "correctAnswer": 0,
+    "why": "Reefs are tiny in area but host about a quarter of marine species."
+  },
+  {
+    "id": 50,
+    "category": "Story",
+    "passage": "Tomas ran the tiny bookshop alone. When a rainy afternoon sent a crowd inside, he made tea for everyone, and by closing time, he had sold more books than in the whole previous week.",
+    "question": "What did Tomas do when the crowd came in?",
+    "options": ["Made tea for everyone","Closed the shop","Lowered the prices","Called for help"],
+    "correctAnswer": 0,
+    "why": "He made tea for everyone and sold lots of books."
+  }
+  ]
+}

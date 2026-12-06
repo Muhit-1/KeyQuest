@@ -3,8 +3,6 @@ import { sounds, unlockAudio } from '../utils/audio';
 import { isModalOpen } from '../components/Modal';
 import { PHASE } from '../game/reducer';
 
-const lettersIn = (word) => `${word.length} letters`;
-
 /**
  * Everything that happens *because of* a game event: sound, screen-reader
  * announcements, the countdown timer, and auto-pause when the tab is hidden.
@@ -12,17 +10,14 @@ const lettersIn = (word) => `${word.length} letters`;
 export const useGameEffects = (store, phase, paused, announce) => {
   // Sound + announcements, driven by the store's synchronous event stream
   useEffect(() => store.onEvent((event, state) => {
-    const word = state.round?.words[state.wordIdx] ?? '';
+    const passage = state.round?.passage ?? '';
     switch (event.type) {
       case 'start':
         sounds.roundStart();
-        announce(`Run started. First word: ${word}, ${lettersIn(word)}.`);
+        announce(`Run started. Type this: ${passage}`);
         break;
       case 'hit':
         sounds.key(event.progress, state.streak);
-        break;
-      case 'back':
-        sounds.backspace();
         break;
       case 'miss':
         sounds.miss();
@@ -30,11 +25,10 @@ export const useGameEffects = (store, phase, paused, announce) => {
       case 'word':
         sounds.word(event.mult);
         if (event.levelUp) sounds.combo(event.mult + 1);
+        // Announcing every word would drown the screen reader: only the end of a passage
         if (event.roundDone) {
           setTimeout(() => sounds.riddleOpen(), 220);
-          announce(`Word complete, plus ${event.points}. Riddle time: ${state.round.question}`);
-        } else {
-          announce(`Plus ${event.points}. Next word: ${word}, ${lettersIn(word)}.`);
+          announce(`${event.perfect ? 'Perfect passage. ' : 'Passage complete. '}Riddle time: ${state.round.question}`);
         }
         break;
       case 'tick':
@@ -52,7 +46,7 @@ export const useGameEffects = (store, phase, paused, announce) => {
         break;
       case 'round':
         sounds.roundStart();
-        announce(`Round ${event.roundNo}. First word: ${word}, ${lettersIn(word)}.`);
+        announce(`Round ${event.roundNo}. Type this: ${passage}`);
         break;
       case 'pause':
         sounds.pause();

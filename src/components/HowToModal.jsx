@@ -4,8 +4,8 @@ import Button from './Button';
 import { GAME_CONFIG } from '../constants/texts';
 
 const KEYS = [
-  ['A – Z', 'Type the word'],
-  ['Backspace', 'Delete the last letter'],
+  ['A – Z · Space', 'Type the passage, punctuation included'],
+  ['Shift', 'Capital letters: hold it, or tap it once on screen'],
   ['1 – 4', 'Answer the riddle'],
   ['Esc', 'Pause or resume'],
   ['Enter', 'Start, or continue after a riddle'],
@@ -24,8 +24,8 @@ const HowToModal = ({ open, onClose }) => (
     <section className="guide">
       <h3>The loop</h3>
       <ol className="guide__list">
-        <li><b>Type four words.</b> Each one is a clue. Use your keyboard or tap the keys on screen.</li>
-        <li><b>Answer the riddle.</b> The four clues point to one answer. Pick it with a click or the 1–4 keys.</li>
+        <li><b>Type the passage.</b> It can be a line, a dialogue or a short story. Use your keyboard or tap the keys on screen. Capital and small letters are different keys: tap <b>shift</b> on screen (or hold Shift) for a capital.</li>
+        <li><b>Answer the riddle.</b> A question about what you just read. Pick the answer with a click or the 1–4 keys.</li>
         <li><b>Keep going.</b> A correct answer adds {GAME_CONFIG.BONUS_TIME} seconds. The clock stops while you think.</li>
       </ol>
 
@@ -33,8 +33,10 @@ const HowToModal = ({ open, onClose }) => (
       <table className="guide__table">
         <tbody>
           <tr><th>Word typed</th><td>+{GAME_CONFIG.POINTS_PER_WORD} × combo</td></tr>
+          <tr><th>Passage with no wrong key</th><td>+{GAME_CONFIG.POINTS_PERFECT_PASSAGE} bonus</td></tr>
           <tr><th>Riddle solved</th><td>+{GAME_CONFIG.POINTS_PER_RIDDLE}</td></tr>
           <tr><th>Riddle solved in {GAME_CONFIG.QUICK_RIDDLE_MS / 1000}s</th><td>+{GAME_CONFIG.POINTS_QUICK_RIDDLE} bonus</td></tr>
+          <tr><th>Riddle solved after peeking</th><td>+{GAME_CONFIG.POINTS_PEEKED_RIDDLE}, no bonus</td></tr>
           <tr><th>Wrong key</th><td>−{GAME_CONFIG.POINTS_PENALTY_WRONG_KEY} and combo resets</td></tr>
         </tbody>
       </table>
@@ -42,13 +44,14 @@ const HowToModal = ({ open, onClose }) => (
       <h3>Combo and lives</h3>
       <p>
         Every {GAME_CONFIG.COMBO_STEP} flawless words in a row raise your multiplier, up to ×{1 + GAME_CONFIG.COMBO_MAX_BONUS}.
-        A wrong key resets it. You start with {GAME_CONFIG.STARTING_LIVES} lives: a wrong riddle answer costs one and
-        the run ends when they are gone. Words get longer as rounds go by.
+        A wrong key resets it, and it will not move on until you type the right one. You start with{' '}
+        {GAME_CONFIG.STARTING_LIVES} lives: a wrong riddle answer costs one and the run ends when they are gone.
+        Passages get longer as rounds go by.
       </p>
 
       <h3>Daily challenge</h3>
       <p>
-        Once a day (UTC) everyone gets the same riddles and words. Play it daily to build a streak and share your result.
+        Once a day (UTC) everyone gets the same passages. Play it daily to build a streak and share your result.
       </p>
 
       <h3>Controls</h3>

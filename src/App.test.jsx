@@ -3,13 +3,13 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import App from './App';
 
-const currentWord = () => {
-  const label = screen.getByRole('group', { name: /Type the word/ }).getAttribute('aria-label');
-  return label.match(/Type the word (\S+?)\./)[1];
+const currentPassage = () => {
+  const label = screen.getByRole('group', { name: /Type this passage/ }).getAttribute('aria-label');
+  return label.match(/Type this passage: (.*)\. \d+ of \d+ characters typed\./)[1];
 };
 
-const typeWord = () => {
-  [...currentWord()].forEach((key) => act(() => { fireEvent.keyDown(window, { key }); }));
+const typePassage = () => {
+  [...currentPassage()].forEach((key) => act(() => { fireEvent.keyDown(window, { key }); }));
 };
 
 const startGame = () => fireEvent.click(screen.getByRole('button', { name: /Start game/ }));
@@ -24,6 +24,13 @@ describe('KeyQuest app', () => {
     expect(repo).toHaveAttribute('rel', expect.stringContaining('noopener'));
   });
 
+  it('lists the four steps on the start screen', () => {
+    render(<App />);
+    ['Type the words', 'Crack the riddle', 'Chain your combo', 'Take it to the top'].forEach((title) => {
+      expect(screen.getByText(title)).toBeInTheDocument();
+    });
+  });
+
   it('opens and closes the how-to-play guide', () => {
     render(<App />);
     fireEvent.click(screen.getAllByRole('button', { name: /How to play/ })[0]);
@@ -33,30 +40,92 @@ describe('KeyQuest app', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('switches to the daily mode', () => {
+  it('switches to the daily mode and swaps the run length for the daily info', () => {
     render(<App />);
+    expect(screen.getByRole('group', { name: 'Run length' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Daily/ }));
-    expect(screen.getByRole('button', { name: /today's challenge/i })).toBeInTheDocument();
-    expect(screen.queryByText('Run length')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Play daily/i })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Run length' })).not.toBeInTheDocument();
+    expect(screen.getByText(/day streak/)).toBeInTheDocument();
   });
 
-  it('plays a round: type four words, then the riddle opens with four options', () => {
+  it('shows the clock and lives in the top bar and none of the old extras', () => {
+    render(<App />);
+    startGame();
+    const bar = screen.getByRole('banner');
+    expect(within(bar).getByText('1:30')).toBeInTheDocument();
+    expect(within(bar).getByRole('img', { name: /lives left/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Round \d+ of/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Word \d+ of/)).not.toBeInTheDocument();
+  });
+
+  it('plays a round: type the passage, then the riddle opens with four options', () => {
     render(<App />);
     startGame();
     expect(screen.getByRole('region', { name: /On-screen keyboard/ })).toBeInTheDocument();
-    for (let i = 0; i < 4; i += 1) typeWord();
+    typePassage();
 
     const riddle = screen.getByRole('dialog', { name: /Riddle time/ });
     expect(within(riddle).getAllByRole('button').filter((b) => /^\d\. /.test(b.getAttribute('aria-label') || ''))).toHaveLength(4);
   });
 
+  it('the on-screen space key and punctuation keys exist', () => {
+    render(<App />);
+    startGame();
+    ['Space', 'Comma', 'Period', 'Question mark', 'Apostrophe', 'Colon', 'Hyphen', 'Exclamation mark', 'Shift'].forEach((name) => {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    });
+  });
+
+  it('the on-screen Shift key turns the keycaps into capitals for one letter', () => {
+    render(<App />);
+    startGame();
+    const q = screen.getByRole('button', { name: 'Key Q' });
+    const shift = screen.getByRole('button', { name: 'Shift' });
+    expect(q).toHaveTextContent('q');
+    expect(shift).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.pointerDown(shift);
+    expect(shift).toHaveAttribute('aria-pressed', 'true');
+    expect(q).toHaveTextContent('Q');
+    fireEvent.pointerDown(q);
+    expect(shift).toHaveAttribute('aria-pressed', 'false');
+    expect(q).toHaveTextContent('q');
+  });
+
+  it('a wrong-case key is a mistake and the live accuracy drops', () => {
+    render(<App />);
+    startGame();
+    const first = currentPassage()[0];
+    act(() => { fireEvent.keyDown(window, { key: first.toLowerCase() }); });
+    expect(screen.getByLabelText(/Accuracy 0 percent/)).toBeInTheDocument();
+    act(() => { fireEvent.keyDown(window, { key: first }); });
+    expect(screen.getByLabelText(/Accuracy 50 percent/)).toBeInTheDocument();
+  });
+
+  it('shows speed and accuracy under the passage while playing', () => {
+    render(<App />);
+    startGame();
+    expect(screen.getByLabelText(/Speed .* words per minute/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Accuracy 100 percent/)).toBeInTheDocument();
+  });
+
+  it('the passage is hidden in the riddle until you peek', () => {
+    render(<App />);
+    startGame();
+    const passage = currentPassage();
+    typePassage();
+    const riddle = screen.getByRole('dialog', { name: /Riddle time/ });
+    expect(within(riddle).queryByText(passage)).not.toBeInTheDocument();
+    fireEvent.click(within(riddle).getByRole('button', { name: /Peek at the passage/ }));
+    expect(within(riddle).getByText(passage)).toBeInTheDocument();
+  });
+
   it('answering the riddle by key shows the verdict and a continue button', () => {
     render(<App />);
     startGame();
-    for (let i = 0; i < 4; i += 1) typeWord();
+    typePassage();
     act(() => { fireEvent.keyDown(window, { key: '1' }); });
     expect(screen.getByRole('button', { name: /Continue|See results/ })).toBeInTheDocument();
-    expect(screen.getByText(/Your clues/)).toBeInTheDocument();
   });
 
   it('pauses with Esc and resumes from the dialog', () => {
@@ -66,6 +135,16 @@ describe('KeyQuest app', () => {
     const dialog = screen.getByRole('dialog', { name: /Take a breath/ });
     fireEvent.click(within(dialog).getByRole('button', { name: /Resume/ }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('pause, restart and quit are icon-only buttons with accessible names', () => {
+    render(<App />);
+    startGame();
+    ['Pause', 'Restart', 'Quit'].forEach((name) => {
+      const button = screen.getByRole('button', { name });
+      expect(button).toHaveClass('btn--icon');
+      expect(button).toHaveAttribute('title', name);
+    });
   });
 
   it('can be muted from the top bar', () => {

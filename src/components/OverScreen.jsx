@@ -41,11 +41,9 @@ const OverScreen = ({ result, records, saved, onSave, onPlayAgain, onMenu, notif
 
   const stats = [
     ['Words', result.wordsCleared],
-    ['WPM', result.wpm],
-    ['Accuracy', `${result.accuracy}%`],
     ['Best combo', result.bestStreak],
     ['Riddles', `${result.riddlesSolved}/${riddlesTotal}`],
-    ['Rounds', result.rounds]
+    ['Perfect', result.perfectPassages ?? 0]
   ];
 
   return (
@@ -55,6 +53,17 @@ const OverScreen = ({ result, records, saved, onSave, onPlayAgain, onMenu, notif
         <h2>{HEADLINES[result.reason] || TEXTS.OVER_TIME_UP}</h2>
         <div className="big" aria-label={`${result.score} points`}>{shownScore.toLocaleString()}</div>
         <p className="over__sub">points</p>
+
+        <dl className="speedrow">
+          <div>
+            <dd aria-label={`${result.wpm} words per minute`}>{result.wpm}</dd>
+            <dt>Speed · WPM</dt>
+          </div>
+          <div>
+            <dd aria-label={`${result.accuracy} percent accuracy`}>{result.accuracy}%</dd>
+            <dt>Accuracy</dt>
+          </div>
+        </dl>
 
         <div className="badges">
           {records?.isNewBest && <span className="badge"><Icon name="star" size={13} /> {TEXTS.NEW_HIGH_SCORE}</span>}

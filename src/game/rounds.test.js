@@ -1,93 +1,108 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { prepareRiddle, prepareRiddles, pickWords, buildRound, createSession, minWordLength } from './rounds';
+import { preparePassage, preparePassages, buildRound, createSession, maxLengthFor } from './rounds';
 import { createRng } from './rng';
 
 const raw = {
   id: 1,
-  words: ['Eleven', 'Will', 'Hopper', 'Demogorgon', 'Mike', 'Dustin', 'Lucas', 'Max', 'Steve', 'Nancy', 'Joyce'],
-  question: 'Which girl has powers?',
-  options: ['Eleven', 'Max', 'Mike', 'Dustin'],
-  correctAnswer: 0
+  category: 'Dialogue',
+  passage: 'Mia: Did you bring the umbrella? Leo: No, I brought sunglasses.',
+  question: 'What did Leo bring?',
+  options: ['Sunglasses', 'An umbrella', 'A hat', 'A coat'],
+  correctAnswer: 0,
+  why: 'He brought sunglasses.'
 };
 
-describe('prepareRiddle', () => {
-  it('removes the answer from the word list so typing never gives it away', () => {
-    expect(prepareRiddle(raw).words).not.toContain('Eleven');
+describe('preparePassage', () => {
+  it('keeps the fields the game needs', () => {
+    const p = preparePassage(raw);
+    expect(p.passage).toBe(raw.passage);
+    expect(p.correctIndex).toBe(0);
+    expect(p.category).toBe('Dialogue');
   });
 
-  it('removes words that are a token of a multi-word answer', () => {
-    const r = prepareRiddle({ ...raw, options: ['Will Byers', 'Mike', 'Max', 'Lucas'], correctAnswer: 0 });
-    expect(r.words).not.toContain('Will');
-    expect(r.words).toContain('Mike');
-  });
-
-  it('drops words that cannot be typed with letters only', () => {
-    const r = prepareRiddle({ ...raw, words: ['Good', 'two words', 'num8er', 'Fine', 'Okay', 'Yes'] });
-    expect(r.words).toEqual(['Good', 'Fine', 'Okay', 'Yes']);
-  });
-
-  it('removes duplicates ignoring case', () => {
-    expect(prepareRiddle({ ...raw, words: ['Mike', 'mike', 'Lucas', 'Max', 'Steve'] }).words).toEqual(['Mike', 'Lucas', 'Max', 'Steve']);
+  it('collapses line breaks and repeated spaces into single spaces', () => {
+    expect(preparePassage({ ...raw, passage: '  One   two\nthree.  ' }).passage).toBe('One two three.');
   });
 });
 
-describe('prepareRiddles', () => {
-  it('filters out riddles that cannot fill a round or have a bad answer index', () => {
-    const list = prepareRiddles([raw, { ...raw, id: 2, words: ['One', 'Two'] }, { ...raw, id: 3, correctAnswer: 9 }]);
-    expect(list.map((r) => r.id)).toEqual([1]);
+describe('preparePassages', () => {
+  it('drops passages that cannot be typed with the on-screen keyboard', () => {
+    const list = preparePassages([raw, { ...raw, id: 2, passage: 'Café “quotes” are not on the deck.' }, { ...raw, id: 3, passage: 'Digits 123 are not either.' }]);
+    expect(list.map((p) => p.id)).toEqual([1]);
+  });
+
+  it('drops passages with a bad answer index, too few options, no question or almost no text', () => {
+    const list = preparePassages([
+      raw,
+      { ...raw, id: 2, correctAnswer: 9 },
+      { ...raw, id: 3, options: ['Only one'] },
+      { ...raw, id: 4, question: '' },
+      { ...raw, id: 5, passage: 'Hi.' }
+    ]);
+    expect(list.map((p) => p.id)).toEqual([1]);
   });
 });
 
-describe('pickWords', () => {
-  const words = ['an', 'cat', 'door', 'house', 'planet', 'journey', 'elephant', 'mountain'];
-
-  it('returns the requested number of words, shortest first', () => {
-    const picked = pickWords(words, 1, createRng('p'));
-    expect(picked).toHaveLength(4);
-    expect([...picked].sort((a, b) => a.length - b.length)).toEqual(picked);
-  });
-
-  it('gets harder: the minimum length grows with the round', () => {
-    expect([1, 2, 3, 5, 7, 20].map(minWordLength)).toEqual([3, 3, 4, 5, 6, 6]);
-    for (let seed = 0; seed < 20; seed += 1) {
-      pickWords(words, 7, createRng(`s${seed}`)).forEach((w) => expect(w.length).toBeGreaterThanOrEqual(6));
-    }
-  });
-
-  it('relaxes the minimum rather than returning too few words', () => {
-    expect(pickWords(['aa', 'bb', 'cc', 'dd', 'ee'], 9, createRng('r'))).toHaveLength(4);
+describe('maxLengthFor', () => {
+  it('starts short and unlocks longer passages as rounds go by', () => {
+    expect([1, 2, 3, 4, 5, 9].map(maxLengthFor)).toEqual([140, 140, 230, 230, Infinity, Infinity]);
   });
 });
 
 describe('buildRound', () => {
-  const riddle = prepareRiddle(raw);
+  const passage = preparePassage(raw);
+
+  it('carries the passage and counts its words', () => {
+    const round = buildRound(passage, createRng('b'));
+    expect(round.passage).toBe(raw.passage);
+    expect(round.wordCount).toBe(raw.passage.split(' ').length);
+  });
 
   it('marks exactly one option correct', () => {
-    const round = buildRound(riddle, 1, createRng('b'));
+    const round = buildRound(passage, createRng('b'));
     expect(round.options.filter((o) => o.correct)).toHaveLength(1);
-    expect(round.options.find((o) => o.correct).text).toBe('Eleven');
+    expect(round.options.find((o) => o.correct).text).toBe('Sunglasses');
   });
 
   it('does not always put the answer first', () => {
     const positions = new Set();
     for (let i = 0; i < 40; i += 1) {
-      positions.add(buildRound(riddle, 1, createRng(`pos${i}`)).options.findIndex((o) => o.correct));
+      positions.add(buildRound(passage, createRng(`pos${i}`)).options.findIndex((o) => o.correct));
     }
     expect(positions.size).toBeGreaterThan(1);
   });
 
   it('is identical for the same seed (daily challenge fairness)', () => {
-    expect(buildRound(riddle, 1, createRng('daily'))).toEqual(buildRound(riddle, 1, createRng('daily')));
+    expect(buildRound(passage, createRng('daily'))).toEqual(buildRound(passage, createRng('daily')));
   });
 });
 
 describe('createSession', () => {
-  it('hands out each riddle once, then returns null', () => {
-    const riddles = prepareRiddles([1, 2, 3].map((id) => ({ ...raw, id })));
-    const session = createSession(riddles, createRng('s'));
-    const ids = [session.nextRound(), session.nextRound(), session.nextRound()].map((r) => r.riddleId);
+  const pad = (n) => `${'word '.repeat(n).trim()}.`;
+
+  it('hands out each passage once, then returns null', () => {
+    const passages = preparePassages([1, 2, 3].map((id) => ({ ...raw, id })));
+    const session = createSession(passages, createRng('s'));
+    const ids = [session.nextRound(), session.nextRound(), session.nextRound()].map((r) => r.passageId);
     expect([...ids].sort()).toEqual([1, 2, 3]);
     expect(session.nextRound()).toBeNull();
+  });
+
+  it('opens a run with a short passage when one exists', () => {
+    const passages = preparePassages([
+      { ...raw, id: 1, passage: pad(60) },
+      { ...raw, id: 2, passage: pad(10) },
+      { ...raw, id: 3, passage: pad(55) }
+    ]);
+    for (let seed = 0; seed < 20; seed += 1) {
+      const first = createSession(passages, createRng(`o${seed}`)).nextRound();
+      expect(first.passageId).toBe(2);
+    }
+  });
+
+  it('falls back to a longer passage rather than ending the run early', () => {
+    const passages = preparePassages([{ ...raw, id: 1, passage: pad(60) }]);
+    expect(createSession(passages, createRng('f')).nextRound().passageId).toBe(1);
   });
 });

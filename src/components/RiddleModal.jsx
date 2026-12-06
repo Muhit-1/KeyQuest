@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Modal from './Modal';
 import Button from './Button';
 import Icon from './Icon';
@@ -7,13 +7,27 @@ import { TEXTS, GAME_CONFIG } from '../constants/texts';
 export const RESULT_AUTO_MS = 4500;
 
 /**
- * The riddle. The store owns the result; this component only shows it.
- * After an answer the player can continue at once (button / Enter), or the
- * game moves on by itself after a few seconds.
+ * The riddle: a question about the passage that was just typed. The passage is
+ * hidden; peeking is allowed but worth less. The store owns the result; this
+ * component only shows it. After an answer the player can continue at once
+ * (button / Enter), or the game moves on by itself after a few seconds.
+ * Mount it with a new `key` each round so the peek state starts fresh.
  */
 const RiddleModal = ({ open, round, result, lives, onAnswer, onContinue }) => {
   const continueRef = useRef(onContinue);
   continueRef.current = onContinue;
+  const [peeked, setPeeked] = useState(false);
+  const [showing, setShowing] = useState(false);
+  const peekedRef = useRef(false);
+  peekedRef.current = peeked;
+
+  const answer = (index) => onAnswer(index, peekedRef.current);
+  const answerRef = useRef(answer);
+  answerRef.current = answer;
+  const togglePeek = () => {
+    setShowing((value) => !value);
+    setPeeked(true);
+  };
 
   // Number keys answer; Enter/Space are left to the focused Continue button
   useEffect(() => {
@@ -23,12 +37,12 @@ const RiddleModal = ({ open, round, result, lives, onAnswer, onContinue }) => {
       const index = Number.parseInt(event.key, 10) - 1;
       if (Number.isInteger(index) && index >= 0 && index < round.options.length) {
         event.preventDefault();
-        onAnswer(index);
+        answerRef.current(index);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, result, round, onAnswer]);
+  }, [open, result, round]);
 
   // Auto-continue, never left pending after the modal closes
   useEffect(() => {
@@ -77,13 +91,32 @@ const RiddleModal = ({ open, round, result, lives, onAnswer, onContinue }) => {
     >
       <h3 className="riddle__q" id="riddleQuestion">{round.question}</h3>
 
+      {!result && (
+        <div className="peek">
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={showing ? 'eyeOff' : 'eye'}
+            aria-expanded={showing}
+            onClick={togglePeek}
+          >
+            {showing ? TEXTS.PEEK_HIDE_BUTTON : TEXTS.PEEK_BUTTON}
+          </Button>
+          {showing ? (
+            <p className="peek__text">{round.passage}</p>
+          ) : (
+            <span className="peek__note">{TEXTS.PEEK_NOTE}</span>
+          )}
+        </div>
+      )}
+
       <div className="opts" role="group" aria-label="Answers">
         {round.options.map((option, index) => (
           <button
             key={option.text}
             type="button"
             className={optionClass(index)}
-            onClick={() => onAnswer(index)}
+            onClick={() => answer(index)}
             disabled={Boolean(result)}
             aria-label={`${index + 1}. ${option.text}${result && index === result.correctIndex ? ' (correct answer)' : ''}`}
           >
@@ -100,7 +133,7 @@ const RiddleModal = ({ open, round, result, lives, onAnswer, onContinue }) => {
           <div className="verdict__t">{result.correct ? TEXTS.RIDDLE_CORRECT : TEXTS.RIDDLE_WRONG}</div>
           <p>
             {result.correct
-              ? `+${result.points} points${result.timeGained ? ` and +${result.timeGained} seconds` : ''}.`
+              ? `+${result.points} points${result.timeGained ? ` and +${result.timeGained} seconds` : ''}${result.peeked ? ' (you peeked)' : ''}.`
               : gameEnds
                 ? 'That was your last life.'
                 : `You lose a life. ${result.livesLeft} left.`}
@@ -109,10 +142,6 @@ const RiddleModal = ({ open, round, result, lives, onAnswer, onContinue }) => {
             )}
           </p>
           {round.why && <p className="verdict__why">{round.why}</p>}
-          <p className="verdict__clues">
-            <span>{TEXTS.RIDDLE_CLUES}</span>
-            {round.words.map((word) => <em key={word}>{word}</em>)}
-          </p>
           <div className="verdict__bar" aria-hidden="true"><i style={{ animationDuration: `${RESULT_AUTO_MS}ms` }} /></div>
         </div>
       )}

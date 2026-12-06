@@ -3,8 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { multiplierFor, calcWpm, calcAccuracy, MAX_MULTIPLIER } from './scoring';
 
 describe('multiplierFor', () => {
-  it('steps up every two flawless words and caps at x4', () => {
-    expect([0, 1, 2, 3, 4, 5, 6, 7, 20].map(multiplierFor)).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 4]);
+  it('steps up every five flawless words and caps at x4', () => {
+    expect([0, 4, 5, 9, 10, 14, 15, 19, 60].map(multiplierFor)).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 4]);
     expect(MAX_MULTIPLIER).toBe(4);
   });
 });

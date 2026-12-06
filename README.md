@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Type fast. Think faster.</strong><br />
-  A typing and riddle game. The words you type are clues: clear four, crack the riddle, keep the clock alive.
+  A typing and riddle game. Type a line, a dialogue or a story, then answer a question about it.
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
 - [How it works](#how-it-works)
 - [Design system](#design-system)
 - [Configuration](#configuration)
-- [Adding riddles](#adding-riddles)
+- [Adding passages](#adding-passages)
 - [Data and storage](#data-and-storage)
 - [Deployment](#deployment)
 - [Security](#security)
@@ -44,7 +44,7 @@
 
 ## What it is
 
-KeyQuest is a browser typing game with a twist: each round shows four words, and those words are hints toward one answer. Clear them, a riddle opens, and a right answer earns points and extra seconds. Flawless words build a combo multiplier; a wrong riddle costs a life.
+KeyQuest is a browser typing game with a twist: every round is a passage (a line, a dialogue, a fact or a short story) that you type word for word. When you finish it, a riddle opens: a question about what you just read. A right answer earns points and extra seconds. Flawless words build a combo multiplier; a wrong answer costs a life.
 
 **It is a static site by design.** It is built to live on GitHub Pages: no server, no database, no environment variables. Scores, records and the daily streak live in your browser's `localStorage`, and an export/import button moves them between devices. A shared online leaderboard would need a backend, so it is deliberately not part of this project.
 
@@ -60,7 +60,7 @@ KeyQuest is a browser typing game with a twist: each round shows four words, and
 |---|---|
 | <img src="docs/screenshots/03-riddle.jpg" alt="Riddle result" width="420" /> | <img src="docs/screenshots/04-over.jpg" alt="End screen" width="420" /> |
 
-On phones the board still fits at 375px and dialogs become bottom sheets.
+On phones the board still fits at 375px, and dialogs become bottom sheets.
 
 ---
 
@@ -68,15 +68,18 @@ On phones the board still fits at 375px and dialogs become bottom sheets.
 
 | | |
 |---|---|
-| **Classic and Daily** | Classic: pick 30/45/60 seconds or any value from 10 to 600. Daily: one shared challenge a day (same riddles and words for everyone, UTC) with a streak counter. |
-| **Words are clues** | Each riddle's words point to its answer, and the answer itself is never among them. 80 riddles across TV, anime, games, science, geography, sport, food, myth and more. |
+| **Classic and Daily** | Classic: pick 60/90/120 seconds or any value from 30 to 600. Daily: one shared challenge a day (same passages for everyone, UTC) with a streak counter. |
+| **Passages, not words** | 50 original passages in five kinds: dialogues, facts, puzzles, stories and quotes. Type them exactly, spaces and punctuation included. |
+| **A question about what you read** | The passage is hidden when the riddle opens. You can peek, but it is worth half and skips the speed bonus. |
 | **Answers are shuffled** | Options are shuffled every time, so there is no "always pick 1". |
-| **Combo multiplier** | Flawless words in a row raise your multiplier up to ×4. A wrong key resets it. |
+| **Combo multiplier** | Flawless words in a row raise your multiplier up to ×4. A wrong key resets it. A passage with no wrong key earns a perfect bonus. |
 | **Lives** | Two lives: a wrong riddle answer costs one instead of ending the run. |
-| **Rising difficulty** | Words get longer as rounds go by, and each round warms up shortest-first. |
-| **Real stats** | WPM, accuracy, best combo, riddles solved. Lifetime bests are tracked and celebrated. |
-| **Physical + on-screen input** | Type on your keyboard or tap the large keycap deck; the next key glows. |
+| **Rising difficulty** | A run opens with short passages (under 140 characters) and moves to longer ones. |
+| **Live speed and accuracy** | WPM and accuracy sit under the passage while you type, and are the big numbers on the end screen. |
+| **Real stats** | WPM, accuracy, best combo, riddles solved, perfect passages. Lifetime bests are tracked and celebrated. |
+| **Physical + on-screen input** | Type on your keyboard or tap the keycap deck (letters, space and punctuation); the next key glows. |
 | **Synthesised sound** | A soft mechanical-keyboard click, a pentatonic note that climbs with your combo, chimes for wins, a low thud for misses. One shared audio engine, mute toggle remembered. |
+| **Compact top bar** | Time, lives and score on the left; sound, pause, restart and quit as icon-only buttons on the right. |
 | **Pause** | `Esc` or the Pause button. The run also pauses itself when you leave the tab. |
 | **Share** | Share text (native share sheet or clipboard) and a downloadable 1200×630 result card. |
 | **Export / import** | Move your scoreboard and records between devices as a JSON file. |
@@ -87,16 +90,16 @@ On phones the board still fits at 375px and dialogs become bottom sheets.
 ## How to play
 
 1. **Pick a mode.** Classic (choose a length) or the Daily challenge.
-2. **Type four words.** Use your keyboard or tap the keys. Capitalisation does not matter.
-3. **Answer the riddle** with a click or the `1`–`4` keys. The clock stops while you think.
+2. **Type the passage.** Use your keyboard or tap the keys. Capital and small letters are different keys: hold Shift, or tap the on-screen **shift** key once for a capital. Spaces and punctuation count too.
+3. **Answer the riddle**, a question about the passage, with a click or the `1`–`4` keys. The clock stops while you think.
 4. **Keep going** until time or lives run out, then share or save your score.
 
 ### Controls
 
 | Input | Action |
 |---|---|
-| `A`–`Z` | Type a letter |
-| `Backspace` | Delete the last letter |
+| `A`–`Z`, `Space`, `. , ' ? ! : -` | Type the passage (case matters) |
+| `Shift` | Capital letters (hold it, or tap the on-screen key once) |
 | `1`–`4` | Answer a riddle |
 | `Esc` | Pause or resume a run; close a dialog |
 | `Enter` | Start / play again; continue after a riddle |
@@ -110,32 +113,34 @@ On phones the board still fits at 375px and dialogs become bottom sheets.
 
 | Event | Points |
 |---|---|
-| Word completed | **+5 × combo** (×1 to ×4) |
-| Riddle answered correctly | **+20** |
-| Riddle answered within 6 seconds | **+10** bonus |
-| Wrong key | **−3** (score never drops below 0) and the combo resets |
+| Word completed | **+2 × combo** (×1 to ×4) |
+| Passage with no wrong key | **+15** bonus |
+| Riddle answered correctly | **+30** |
+| Riddle answered within 8 seconds | **+10** bonus |
+| Riddle answered after peeking | **+15**, no speed bonus |
+| Wrong key | **−2** (score never drops below 0) and the combo resets |
 | Wrong riddle answer | −1 life and the combo resets |
 
 ### Combo
 
-Every 2 flawless words in a row raise the multiplier by one, up to ×4. Riddles keep the combo alive; any wrong key or wrong answer resets it.
+Every 5 flawless words in a row raise the multiplier by one, up to ×4. Riddles keep the combo alive; any wrong key or wrong answer resets it.
 
 ### The clock and lives
 
 - The clock counts down only while you type. It is paused during riddles and when the game is paused.
-- A correct riddle adds **+10 seconds**, capped at your run length or 60 seconds, whichever is larger.
-- You start with **2 lives**. A wrong riddle answer costs one. The run ends when time or lives run out, or when every riddle has been used.
+- A correct riddle adds **+15 seconds**, capped at your run length or 120 seconds, whichever is larger.
+- You start with **2 lives**. A wrong riddle answer costs one. The run ends when time or lives run out, or when every passage has been used.
 - The clock turns red and ticks in the last 10 seconds.
 
 ### Rounds
 
-- Four words per round, drawn from the riddle's word pool.
-- The shortest allowed word grows from 3 letters (rounds 1–2) to 6 (round 7 onward). Within a round the words are ordered short to long.
-- A word only completes when every letter matches. A wrong key never advances you and never changes the word on screen.
+- One passage per round, then one question about it. Each passage is used at most once per run.
+- Rounds 1–2 use passages up to 140 characters, rounds 3–4 up to 230, and from round 5 anything goes.
+- A character only counts when it matches exactly (`a` and `A` are different keys). A wrong key never advances you and never changes the text on screen.
 
 ### Daily challenge
 
-The seed is the UTC date, so everyone gets the same riddles, words and answer order for 60 seconds. Playing on consecutive days builds a streak; missing a day resets it. Replays are allowed and your best score of the day is kept.
+The seed is the UTC date, so everyone gets the same passages and answer order for 120 seconds. Playing on consecutive days builds a streak; missing a day resets it. Replays are allowed and your best score of the day is kept.
 
 ---
 
@@ -179,11 +184,12 @@ KeyQuest/
     ├── App.jsx                Wires store, screens and dialogs together
     ├── index.css              The entire design system
     ├── constants/texts.js     All copy, GAME_CONFIG and links
-    ├── data/riddles.json      The riddles
+    ├── data/passages.json     The passages and their questions
     ├── game/                  Pure game logic (no React, no DOM)
     │   ├── reducer.js           State machine: keys, ticks, riddles, lives, results
+    │   ├── charset.js           Which characters are typeable, key ids, word splitting
     │   ├── store.js             Reducer + timers + storage, synchronous event stream
-    │   ├── rounds.js            Riddle preparation, word picking, shuffling, sessions
+    │   ├── rounds.js            Passage preparation, length bands, shuffling, sessions
     │   ├── scoring.js           Combo multiplier, WPM, accuracy
     │   └── rng.js               Seeded random (daily challenge), UTC day helpers
     ├── hooks/                 Context, sound/timer/shortcut effects, count-up
@@ -227,7 +233,7 @@ Plain CSS custom properties, no UI library. One radius scale, one control-height
 | `--r-sm … --r-xl` | 10 / 14 / 20 / 26 px | Corner radii |
 | `--h-sm / --h-md / --h-lg` | 36 / 44 / 60 px | Control heights |
 
-Fonts: **Archivo** (display), **DM Sans** (body), **Martian Mono** (numbers, keys, labels). The deck's key size is `clamp()`-based, so ten keys always fit from 320px up to large desktops.
+Fonts: **Archivo** (display), **DM Sans** (body), **Martian Mono** (numbers, keys, labels). The deck's key size is `clamp()`-based, so ten keys always fit from 320px up to large desktops, and the keys are shorter on desktop so the whole board fits one screen.
 
 ---
 
@@ -237,44 +243,42 @@ Tunables live in `GAME_CONFIG` in [`src/constants/texts.js`](src/constants/texts
 
 | Key | Default | Meaning |
 |---|---|---|
-| `INITIAL_TIME` | `30` | Default run length (seconds) |
-| `TIME_PRESETS` | `[30, 45, 60]` | Preset buttons |
-| `MIN_CUSTOM_TIME` / `MAX_CUSTOM_TIME` | `10` / `600` | Custom length bounds |
-| `DAILY_DURATION` | `60` | Daily challenge length |
-| `BONUS_TIME` / `MAX_TIME` | `10` / `60` | Riddle time bonus and its cap floor |
-| `WORDS_PER_ROUND` | `4` | Words before each riddle |
-| `POINTS_PER_WORD` / `POINTS_PER_RIDDLE` | `5` / `20` | Base points |
-| `POINTS_QUICK_RIDDLE` / `QUICK_RIDDLE_MS` | `10` / `6000` | Speed bonus |
-| `POINTS_PENALTY_WRONG_KEY` | `3` | Penalty per wrong key |
+| `INITIAL_TIME` | `90` | Default run length (seconds) |
+| `TIME_PRESETS` | `[60, 90, 120]` | Preset buttons |
+| `MIN_CUSTOM_TIME` / `MAX_CUSTOM_TIME` | `30` / `600` | Custom length bounds |
+| `DAILY_DURATION` | `120` | Daily challenge length |
+| `BONUS_TIME` / `MAX_TIME` | `15` / `120` | Riddle time bonus and its cap floor |
+| `POINTS_PER_WORD` / `POINTS_PERFECT_PASSAGE` | `2` / `15` | Per word, and the no-mistake bonus |
+| `POINTS_PER_RIDDLE` / `POINTS_PEEKED_RIDDLE` | `30` / `15` | Riddle points, with and without peeking |
+| `POINTS_QUICK_RIDDLE` / `QUICK_RIDDLE_MS` | `10` / `8000` | Speed bonus |
+| `POINTS_PENALTY_WRONG_KEY` | `2` | Penalty per wrong key |
 | `STARTING_LIVES` | `2` | Lives per run |
-| `COMBO_STEP` / `COMBO_MAX_BONUS` | `2` / `3` | Flawless words per level; max bonus (so ×4) |
+| `COMBO_STEP` / `COMBO_MAX_BONUS` | `5` / `3` | Flawless words per level; max bonus (so ×4) |
 
 ---
 
-## Adding riddles
+## Adding passages
 
-Append to `src/data/riddles.json`:
+Append to `src/data/passages.json`:
 
 ```json
 {
-  "id": 81,
-  "category": "Science",
-  "theme": "The Moon",
-  "words": ["Orbit", "Crater", "Lunar", "Apollo", "Tides", "Phases", "Eclipse", "Gravity"],
-  "question": "Phases, tides and Apollo landings: which world?",
-  "options": ["The Moon", "Mars", "Venus", "Europa"],
+  "id": 51,
+  "category": "Dialogue",
+  "passage": "Ana: Is the library open today? Ben: Only until noon. Ana: Then I will run.",
+  "question": "Until when is the library open?",
+  "options": ["Noon", "Midnight", "Dinner time", "Sunrise"],
   "correctAnswer": 0,
   "why": "Optional one-line explanation shown after answering."
 }
 ```
 
-- `words` must be **letters only** (no spaces, digits or punctuation) and at least 8 are recommended so rounds vary.
-- **Never put the answer, or a word from the answer, in `words`.** The game strips it at runtime and the test suite fails if it finds one.
-- `correctAnswer` is a zero-based index. Options are shuffled at play time, so the position in the file does not matter.
-- Write options as readable text (`"Breaking Bad"`, not `"BreakingBad"`).
-- `id` must be unique. `category` and `theme` are metadata.
+- `passage` may contain only **letters, spaces and `. , ' ? ! : -`**, because those are the keys on the on-screen keyboard. No digits, quotes, dashes or accents. Use single spaces.
+- Keep a few passages under 140 characters: the first rounds of every run draw from them.
+- The question must be answerable from the passage alone. `correctAnswer` is a zero-based index, and options are shuffled at play time.
+- `category` is one of Dialogue, Fact, Puzzle, Story or Quote. `id` must be unique.
 
-`npm test` validates every riddle.
+`npm test` validates every passage: typeable characters, spacing, length, four distinct options and a valid answer.
 
 ---
 
@@ -341,7 +345,7 @@ CI (`.github/workflows/ci.yml`) runs lint, tests and a build on every push and p
 ## Accessibility
 
 - Every dialog traps focus, closes with `Esc` (except the riddle, which must be answered), makes the page behind it inert and returns focus when closed.
-- A live region announces the current word, score changes, time warnings and riddle results.
+- A live region announces the passage at the start of each round, time warnings and riddle results.
 - Controls are real buttons with names; icon-only buttons carry labels. The on-screen keys are a visual aid for touch and mouse, while screen-reader and keyboard users type directly.
 - Visible focus rings, `prefers-reduced-motion` support, and no information carried by colour alone.
 
@@ -352,7 +356,7 @@ CI (`.github/workflows/ci.yml`) runs lint, tests and a build on every push and p
 Ideas that fit a static site:
 
 - Offline play via a service worker (installable PWA)
-- More riddle categories and a language pack
+- More passages and a language pack
 - Optional dark theme
 - Practice mode for a single category
 

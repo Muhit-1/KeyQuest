@@ -2,9 +2,12 @@
  * Pure game logic. `reduce(state, action)` never touches the DOM, timers,
  * storage or randomness: the store feeds it everything it needs, which is what
  * makes the whole game unit-testable.
+ *
+ * A round is one passage to type, then one question about it.
  */
 import { GAME_CONFIG } from '../constants/texts';
 import { multiplierFor, calcWpm, calcAccuracy } from './scoring';
+import { isTypeable, keyId } from './charset';
 
 export const PHASE = { MENU: 'menu', PLAYING: 'playing', RIDDLE: 'riddle', OVER: 'over' };
 export const END = { TIME: 'time', LIVES: 'lives', CLEARED: 'cleared' };
@@ -24,17 +27,17 @@ export const createInitialState = () => ({
 
   round: null,
   roundNo: 0,
-  riddlesTotal: 0,
-  wordIdx: 0,
-  typed: '',
+  pos: 0,
   hasError: false,
   wordClean: true,
+  passageClean: true,
 
   wordsCleared: 0,
   charsCleared: 0,
   correctKeys: 0,
   wrongKeys: 0,
   activeMs: 0,
+  perfectPassages: 0,
   riddlesSolved: 0,
   riddlesMissed: 0,
   riddleResult: null,
@@ -63,6 +66,7 @@ const finish = (state, reason) => {
     wpm: calcWpm(state.charsCleared, activeMs),
     accuracy: calcAccuracy(state.correctKeys, state.wrongKeys),
     bestStreak: state.bestStreak,
+    perfectPassages: state.perfectPassages,
     riddlesSolved: state.riddlesSolved,
     riddlesMissed: state.riddlesMissed,
     rounds: state.roundNo,
@@ -71,63 +75,60 @@ const finish = (state, reason) => {
   return emit({ ...state, phase: PHASE.OVER, paused: false, endReason: reason, result }, 'over', { reason });
 };
 
-const completeWord = (state, typed) => {
-  const word = state.round.words[state.wordIdx];
+/** Called for the last character of a word (a space, or the end of the passage). */
+const completeWord = (state, pos, key) => {
   const mult = multiplierFor(state.streak);
   const flawless = state.wordClean;
-  const points = GAME_CONFIG.POINTS_PER_WORD * mult;
   const streak = flawless ? state.streak + 1 : 0;
-  const roundDone = state.wordIdx + 1 >= state.round.words.length;
+  const roundDone = pos >= state.round.passage.length;
+  const perfect = roundDone && state.passageClean;
+  const wordPoints = GAME_CONFIG.POINTS_PER_WORD * mult;
+  const bonus = perfect ? GAME_CONFIG.POINTS_PERFECT_PASSAGE : 0;
 
-  const base = {
+  const next = {
     ...state,
-    score: state.score + points,
+    pos,
+    score: state.score + wordPoints + bonus,
     streak,
     bestStreak: Math.max(state.bestStreak, streak),
     wordsCleared: state.wordsCleared + 1,
-    charsCleared: state.charsCleared + word.length,
+    charsCleared: state.charsCleared + 1,
     correctKeys: state.correctKeys + 1,
-    typed: roundDone ? typed : '',
     hasError: false,
     wordClean: true,
-    wordIdx: roundDone ? state.wordIdx : state.wordIdx + 1,
+    perfectPassages: state.perfectPassages + (perfect ? 1 : 0),
     phase: roundDone ? PHASE.RIDDLE : PHASE.PLAYING,
     riddleResult: null
   };
 
-  return emit(base, 'word', {
-    key: typed.slice(-1).toUpperCase(),
-    points,
+  return emit(next, 'word', {
+    key,
+    points: wordPoints,
+    bonus,
     mult,
     flawless,
     streak,
     levelUp: multiplierFor(streak) > mult,
-    roundDone
+    roundDone,
+    perfect
   });
 };
 
 const handleKey = (state, rawKey) => {
   if (state.phase !== PHASE.PLAYING || state.paused || !state.round) return state;
-  const word = state.round.words[state.wordIdx];
-  if (!word) return state;
+  const text = state.round.passage;
+  const target = text[state.pos];
+  if (target === undefined || !isTypeable(rawKey)) return state;
+  const key = keyId(rawKey);
 
-  if (rawKey === 'BACKSPACE') {
-    if (!state.typed) return state;
-    return emit({ ...state, typed: state.typed.slice(0, -1), hasError: false }, 'back', { key: 'BACKSPACE' });
-  }
-
-  const target = word[state.typed.length];
-  if (!target || typeof rawKey !== 'string' || !/^[A-Za-z]$/.test(rawKey)) return state;
-  const key = rawKey.toUpperCase();
-
-  // Case-insensitive on purpose: the on-screen deck has no Shift key
-  if (rawKey.toLowerCase() === target.toLowerCase()) {
-    const typed = state.typed + target;
-    if (typed === word) return completeWord({ ...state, typed }, typed);
+  // Case matters: "a" and "A" are different keys (the on-screen deck has a Shift key)
+  if (rawKey === target) {
+    const pos = state.pos + 1;
+    if (target === ' ' || pos >= text.length) return completeWord(state, pos, key);
     return emit(
-      { ...state, typed, hasError: false, correctKeys: state.correctKeys + 1 },
+      { ...state, pos, hasError: false, charsCleared: state.charsCleared + 1, correctKeys: state.correctKeys + 1 },
       'hit',
-      { key, progress: typed.length }
+      { key, progress: pos }
     );
   }
 
@@ -138,6 +139,7 @@ const handleKey = (state, rawKey) => {
       wrongKeys: state.wrongKeys + 1,
       streak: 0,
       wordClean: false,
+      passageClean: false,
       hasError: true
     },
     'miss',
@@ -145,7 +147,7 @@ const handleKey = (state, rawKey) => {
   );
 };
 
-const handleAnswer = (state, { index, answerMs }) => {
+const handleAnswer = (state, { index, answerMs, peeked }) => {
   if (state.phase !== PHASE.RIDDLE || state.riddleResult || !state.round) return state;
   const option = state.round.options[index];
   if (!option) return state;
@@ -153,12 +155,14 @@ const handleAnswer = (state, { index, answerMs }) => {
   const correctIndex = state.round.options.findIndex((o) => o.correct);
 
   if (option.correct) {
-    const quick = answerMs <= GAME_CONFIG.QUICK_RIDDLE_MS;
-    const points = GAME_CONFIG.POINTS_PER_RIDDLE + (quick ? GAME_CONFIG.POINTS_QUICK_RIDDLE : 0);
+    // Looking back at the passage is allowed, but it is worth less
+    const quick = !peeked && answerMs <= GAME_CONFIG.QUICK_RIDDLE_MS;
+    const base = peeked ? GAME_CONFIG.POINTS_PEEKED_RIDDLE : GAME_CONFIG.POINTS_PER_RIDDLE;
+    const points = base + (quick ? GAME_CONFIG.POINTS_QUICK_RIDDLE : 0);
     const cap = Math.max(state.duration, GAME_CONFIG.MAX_TIME);
     const timeLeft = Math.min(state.timeLeft + GAME_CONFIG.BONUS_TIME, Math.max(cap, state.timeLeft));
     const riddleResult = {
-      index, correctIndex, correct: true, quick, points, answerMs,
+      index, correctIndex, correct: true, quick, peeked: Boolean(peeked), points, answerMs,
       timeGained: timeLeft - state.timeLeft, livesLeft: state.lives
     };
     return emit(
@@ -170,7 +174,8 @@ const handleAnswer = (state, { index, answerMs }) => {
 
   const lives = state.lives - 1;
   const riddleResult = {
-    index, correctIndex, correct: false, quick: false, points: 0, answerMs, timeGained: 0, livesLeft: lives
+    index, correctIndex, correct: false, quick: false, peeked: Boolean(peeked), points: 0, answerMs,
+    timeGained: 0, livesLeft: lives
   };
   return emit(
     { ...state, lives, streak: 0, riddlesMissed: state.riddlesMissed + 1, riddleResult },
@@ -190,10 +195,10 @@ const handleContinue = (state, next) => {
       phase: PHASE.PLAYING,
       round: next,
       roundNo: state.roundNo + 1,
-      wordIdx: 0,
-      typed: '',
+      pos: 0,
       hasError: false,
       wordClean: true,
+      passageClean: true,
       riddleResult: null
     },
     'round',
@@ -213,8 +218,7 @@ export const reduce = (state, action) => {
           duration: action.duration,
           timeLeft: action.duration,
           round: action.round,
-          roundNo: 1,
-          riddlesTotal: action.total
+          roundNo: 1
         },
         'start',
         { mode: action.mode }

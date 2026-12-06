@@ -6,14 +6,14 @@
  * Every dispatch is synchronous, so even 20 keystrokes a second can never lose
  * an event the way batched React state could.
  */
-import riddlesJson from '../data/riddles.json';
+import passagesJson from '../data/passages.json';
 import { GAME_CONFIG } from '../constants/texts';
 import { reduce, createInitialState, PHASE } from './reducer';
 import { createRng, dailySeed } from './rng';
-import { prepareRiddles, createSession } from './rounds';
+import { preparePassages, createSession } from './rounds';
 import { recordRun } from '../utils/profile';
 
-export const ALL_RIDDLES = prepareRiddles(riddlesJson.riddles);
+export const ALL_PASSAGES = preparePassages(passagesJson.passages);
 export const ERROR_FLASH_MS = 350;
 
 export const clampDuration = (seconds) => {
@@ -23,7 +23,7 @@ export const clampDuration = (seconds) => {
 };
 
 export const createGameStore = ({
-  riddles = ALL_RIDDLES,
+  passages = ALL_PASSAGES,
   now = () => Date.now(),
   seedFor = dailySeed,
   record = recordRun
@@ -71,12 +71,12 @@ export const createGameStore = ({
       clearTimeout(errorTimer);
       const daily = mode === 'daily';
       const seconds = daily ? GAME_CONFIG.DAILY_DURATION : clampDuration(duration);
-      session = createSession(riddles, createRng(daily ? seedFor() : null));
-      commit({ type: 'START', mode, duration: seconds, runId: now(), round: session.nextRound(), total: session.total });
+      session = createSession(passages, createRng(daily ? seedFor() : null));
+      commit({ type: 'START', mode, duration: seconds, runId: now(), round: session.nextRound() });
     },
     key: (key) => commit({ type: 'KEY', key }),
     tick: () => commit({ type: 'TICK' }),
-    answer: (index) => commit({ type: 'ANSWER', index, answerMs: now() - openedAt }),
+    answer: (index, peeked = false) => commit({ type: 'ANSWER', index, peeked, answerMs: now() - openedAt }),
     next() {
       if (state.phase !== PHASE.RIDDLE || !state.riddleResult) return;
       const done = state.riddleResult.livesLeft <= 0;

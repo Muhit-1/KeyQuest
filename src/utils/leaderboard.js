@@ -11,14 +11,15 @@
 import { validatePlayerName } from './security';
 import { GAME_CONFIG } from '../constants/texts';
 import { readJSON, writeJSON, readString, writeString } from './storage';
+import { CATEGORY_IDS, DAILY, isCategory } from '../game/categories';
+import { cleanBests } from './profile';
 
 const LEADERBOARD_KEY = 'keyquest_leaderboard';
 const PLAYER_NAME_KEY = 'keyquest_player_name';
-const BEST_SCORE_KEY = 'keyquest_best_score';
 const PROFILE_KEY = 'keyquest_profile';
 const DAILY_KEY = 'keyquest_daily';
 
-const MAX_STORED_ENTRIES = 100;
+const MAX_PER_CATEGORY = 50;
 const MAX_SCORE = 100000;
 const EXPORT_APP = 'keyquest';
 const MAX_IMPORT_BYTES = 512 * 1024;
@@ -43,11 +44,25 @@ const readEntries = () => {
 const optionalNumber = (value, max) =>
   Number.isFinite(value) && value >= 0 && value <= max ? Math.round(value) : undefined;
 
+/** Entries without a category were saved under older rules; they stay, on their own list. */
+export const OLDER = 'older';
+const bucketOf = (entry) => (isCategory(entry.category) ? entry.category : OLDER);
+
+/** Keeps the best of every category, so long runs can never push short ones out. */
+const trimEntries = (entries) => {
+  const kept = {};
+  return entries.sort(byScoreThenTime).filter((entry) => {
+    const bucket = bucketOf(entry);
+    kept[bucket] = (kept[bucket] || 0) + 1;
+    return kept[bucket] <= MAX_PER_CATEGORY;
+  });
+};
+
 /**
  * Saves a score to the local leaderboard.
  * @param {string} name   Player name (validated and sanitized)
  * @param {number} score  Final score
- * @param {object} [extra] { wpm, accuracy, mode }
+ * @param {object} [extra] { wpm, accuracy, category }
  * @returns {object} { success, data } or { success: false, error }
  */
 export const saveScore = (name, score, extra = {}) => {
@@ -65,10 +80,11 @@ export const saveScore = (name, score, extra = {}) => {
     time: new Date().toISOString(),
     wpm: optionalNumber(extra.wpm, 400),
     accuracy: optionalNumber(extra.accuracy, 100),
-    mode: extra.mode === 'daily' ? 'daily' : 'classic'
+    category: isCategory(extra.category) ? extra.category : undefined,
+    mode: extra.category === DAILY ? 'daily' : 'classic'
   };
 
-  const entries = [...readEntries(), entry].sort(byScoreThenTime).slice(0, MAX_STORED_ENTRIES);
+  const entries = trimEntries([...readEntries(), entry]);
   if (!writeJSON(LEADERBOARD_KEY, entries)) {
     return { success: false, error: 'Could not save your score on this device.' };
   }
@@ -77,10 +93,13 @@ export const saveScore = (name, score, extra = {}) => {
   return { success: true, data: entry };
 };
 
-/** Highest scores, best first. */
-export const getTopScores = (limit = GAME_CONFIG.LEADERBOARD_LIMIT) => ({
+/** Highest scores, best first: all of them, or one category's. */
+export const getTopScores = (limit = GAME_CONFIG.LEADERBOARD_LIMIT, category) => ({
   success: true,
-  data: readEntries().sort(byScoreThenTime).slice(0, limit)
+  data: readEntries()
+    .filter((entry) => !category || bucketOf(entry) === category)
+    .sort(byScoreThenTime)
+    .slice(0, limit)
 });
 
 /** Best score stored for a given player name (0 when none). */
@@ -90,16 +109,6 @@ export const getPlayerHighScore = (name) => {
   return readEntries()
     .filter((entry) => entry.name === nameValidation.sanitized)
     .reduce((best, entry) => Math.max(best, entry.score), 0);
-};
-
-/** Personal best across every session on this device. */
-export const getBestScore = () => {
-  const stored = parseInt(readString(BEST_SCORE_KEY, '0'), 10);
-  return Number.isFinite(stored) && stored > 0 ? stored : 0;
-};
-
-export const setBestScore = (score) => {
-  writeString(BEST_SCORE_KEY, score);
 };
 
 export const getPlayerName = () => readString(PLAYER_NAME_KEY, '');
@@ -115,10 +124,9 @@ export const exportData = () =>
   JSON.stringify(
     {
       app: EXPORT_APP,
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       leaderboard: readEntries(),
-      bestScore: getBestScore(),
       playerName: getPlayerName(),
       profile: readJSON(PROFILE_KEY, {}),
       daily: readJSON(DAILY_KEY, {})
@@ -140,6 +148,7 @@ const cleanEntry = (entry) => {
     time: Number.isNaN(time.getTime()) ? new Date().toISOString() : time.toISOString(),
     wpm: optionalNumber(entry.wpm, 400),
     accuracy: optionalNumber(entry.accuracy, 100),
+    category: isCategory(entry.category) ? entry.category : undefined,
     mode: entry.mode === 'daily' ? 'daily' : 'classic'
   };
 };
@@ -168,14 +177,15 @@ export const importData = (text) => {
   const current = readEntries();
   const ids = new Set(current.map((e) => e.id));
   const incoming = data.leaderboard.map(cleanEntry).filter((e) => e && !ids.has(e.id));
-  const merged = [...current, ...incoming].sort(byScoreThenTime).slice(0, MAX_STORED_ENTRIES);
+  const merged = trimEntries([...current, ...incoming]);
   if (!writeJSON(LEADERBOARD_KEY, merged)) return { success: false, error: 'Could not store the imported scores.' };
-
-  setBestScore(maxNumber(getBestScore(), data.bestScore));
 
   const profile = readJSON(PROFILE_KEY, {});
   const theirs = data.profile && typeof data.profile === 'object' ? data.profile : {};
+  const mine = cleanBests(profile.bests);
+  const other = cleanBests(theirs.bests);
   writeJSON(PROFILE_KEY, {
+    bests: Object.fromEntries(CATEGORY_IDS.map((id) => [id, maxNumber(mine[id], other[id])])),
     runs: maxNumber(profile.runs, theirs.runs),
     bestWpm: maxNumber(profile.bestWpm, theirs.bestWpm),
     bestStreak: maxNumber(profile.bestStreak, theirs.bestStreak),
@@ -189,7 +199,8 @@ export const importData = (text) => {
     if (!results[day] || (entry?.score || 0) > (results[day]?.score || 0)) results[day] = entry;
   });
   const newer = (theirDaily.lastDate || '') > (daily.lastDate || '') ? theirDaily : daily;
-  writeJSON(DAILY_KEY, { lastDate: newer.lastDate || null, streak: maxNumber(newer.streak, 0), results });
+  const attempt = [daily.attempt, theirDaily.attempt].filter((day) => typeof day === 'string').sort().pop();
+  writeJSON(DAILY_KEY, { lastDate: newer.lastDate || null, streak: maxNumber(newer.streak, 0), results, attempt });
 
   return { success: true, added: incoming.length };
 };

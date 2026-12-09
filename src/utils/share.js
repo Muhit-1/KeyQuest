@@ -1,8 +1,9 @@
 /** Share text and a downloadable result card. Everything is generated in the browser. */
 import { LINKS } from '../constants/texts';
+import { lengthLabel } from '../game/categories';
 
 const label = (result, dateKey) =>
-  result.mode === 'daily' ? `KeyQuest Daily ${dateKey}` : `KeyQuest ${result.duration}s run`;
+  result.mode === 'daily' ? `KeyQuest Daily ${dateKey}` : `KeyQuest ${lengthLabel(result.duration)} run`;
 
 export const buildShareText = (result, dateKey, streak = 0) => {
   const lines = [

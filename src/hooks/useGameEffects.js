@@ -65,12 +65,19 @@ export const useGameEffects = (store, phase, paused, announce) => {
     }
   }), [store, announce]);
 
-  // Countdown: one interval while actively playing
+  // Countdown: the store measures real elapsed time, this only asks it to look often
   useEffect(() => {
     if (phase !== PHASE.PLAYING || paused) return undefined;
-    const id = setInterval(() => store.tick(), 1000);
+    const id = setInterval(() => store.tick(), 100);
     return () => clearInterval(id);
   }, [store, phase, paused]);
+
+  // Closing the tab must not throw away today's scored daily run
+  useEffect(() => {
+    const onLeave = () => store.leave();
+    window.addEventListener('pagehide', onLeave);
+    return () => window.removeEventListener('pagehide', onLeave);
+  }, [store]);
 
   // Browsers keep audio locked until a gesture
   useEffect(() => {

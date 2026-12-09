@@ -10,15 +10,19 @@ import { multiplierFor, calcWpm, calcAccuracy } from './scoring';
 import { isTypeable, keyId } from './charset';
 
 export const PHASE = { MENU: 'menu', PLAYING: 'playing', RIDDLE: 'riddle', OVER: 'over' };
-export const END = { TIME: 'time', LIVES: 'lives', CLEARED: 'cleared' };
+export const END = { TIME: 'time', LIVES: 'lives', CLEARED: 'cleared', LEFT: 'left' };
 
 export const createInitialState = () => ({
   phase: PHASE.MENU,
   mode: 'classic',
   runId: 0,
   duration: GAME_CONFIG.INITIAL_TIME,
-  timeLeft: GAME_CONFIG.INITIAL_TIME,
+  msLeft: GAME_CONFIG.INITIAL_TIME * 1000,
+  timeLeft: GAME_CONFIG.INITIAL_TIME, // msLeft rounded up to whole seconds, for display
+  clockOn: false, // starts with the first key of each passage
   paused: false,
+  day: '',
+  practice: false, // a daily replay: nothing is recorded
 
   score: 0,
   lives: GAME_CONFIG.STARTING_LIVES,
@@ -60,6 +64,8 @@ const finish = (state, reason) => {
   const result = {
     mode: state.mode,
     duration: state.duration,
+    day: state.day,
+    practice: state.practice,
     reason,
     score: state.score,
     wordsCleared: state.wordsCleared,
@@ -120,13 +126,14 @@ const handleKey = (state, rawKey) => {
   const target = text[state.pos];
   if (target === undefined || !isTypeable(rawKey)) return state;
   const key = keyId(rawKey);
+  const live = state.clockOn ? state : { ...state, clockOn: true };
 
   // Case matters: "a" and "A" are different keys (the on-screen deck has a Shift key)
   if (rawKey === target) {
-    const pos = state.pos + 1;
-    if (target === ' ' || pos >= text.length) return completeWord(state, pos, key);
+    const pos = live.pos + 1;
+    if (target === ' ' || pos >= text.length) return completeWord(live, pos, key);
     return emit(
-      { ...state, pos, hasError: false, charsCleared: state.charsCleared + 1, correctKeys: state.correctKeys + 1 },
+      { ...live, pos, hasError: false, charsCleared: live.charsCleared + 1, correctKeys: live.correctKeys + 1 },
       'hit',
       { key, progress: pos }
     );
@@ -134,7 +141,7 @@ const handleKey = (state, rawKey) => {
 
   return emit(
     {
-      ...state,
+      ...live,
       score: Math.max(0, state.score - GAME_CONFIG.POINTS_PENALTY_WRONG_KEY),
       wrongKeys: state.wrongKeys + 1,
       streak: 0,
@@ -159,14 +166,11 @@ const handleAnswer = (state, { index, answerMs, peeked }) => {
     const quick = !peeked && answerMs <= GAME_CONFIG.QUICK_RIDDLE_MS;
     const base = peeked ? GAME_CONFIG.POINTS_PEEKED_RIDDLE : GAME_CONFIG.POINTS_PER_RIDDLE;
     const points = base + (quick ? GAME_CONFIG.POINTS_QUICK_RIDDLE : 0);
-    const cap = Math.max(state.duration, GAME_CONFIG.MAX_TIME);
-    const timeLeft = Math.min(state.timeLeft + GAME_CONFIG.BONUS_TIME, Math.max(cap, state.timeLeft));
     const riddleResult = {
-      index, correctIndex, correct: true, quick, peeked: Boolean(peeked), points, answerMs,
-      timeGained: timeLeft - state.timeLeft, livesLeft: state.lives
+      index, correctIndex, correct: true, quick, peeked: Boolean(peeked), points, answerMs, livesLeft: state.lives
     };
     return emit(
-      { ...state, score: state.score + points, timeLeft, riddlesSolved: state.riddlesSolved + 1, riddleResult },
+      { ...state, score: state.score + points, riddlesSolved: state.riddlesSolved + 1, riddleResult },
       'riddle_result',
       { correct: true, quick, points }
     );
@@ -174,8 +178,7 @@ const handleAnswer = (state, { index, answerMs, peeked }) => {
 
   const lives = state.lives - 1;
   const riddleResult = {
-    index, correctIndex, correct: false, quick: false, peeked: Boolean(peeked), points: 0, answerMs,
-    timeGained: 0, livesLeft: lives
+    index, correctIndex, correct: false, quick: false, peeked: Boolean(peeked), points: 0, answerMs, livesLeft: lives
   };
   return emit(
     { ...state, lives, streak: 0, riddlesMissed: state.riddlesMissed + 1, riddleResult },
@@ -196,6 +199,7 @@ const handleContinue = (state, next) => {
       round: next,
       roundNo: state.roundNo + 1,
       pos: 0,
+      clockOn: false,
       hasError: false,
       wordClean: true,
       passageClean: true,
@@ -216,7 +220,10 @@ export const reduce = (state, action) => {
           mode: action.mode,
           runId: action.runId,
           duration: action.duration,
+          msLeft: action.duration * 1000,
           timeLeft: action.duration,
+          day: action.day,
+          practice: Boolean(action.practice),
           round: action.round,
           roundNo: 1
         },
@@ -228,11 +235,20 @@ export const reduce = (state, action) => {
       return handleKey(state, action.key);
 
     case 'TICK': {
-      if (state.phase !== PHASE.PLAYING || state.paused) return state;
-      const timeLeft = Math.max(0, state.timeLeft - 1);
-      const next = { ...state, timeLeft, activeMs: state.activeMs + 1000 };
-      return timeLeft === 0 ? finish(next, END.TIME) : emit(next, 'tick', { timeLeft });
+      // `ms` is the real time that passed, so pausing can never skip part of a second
+      if (state.phase !== PHASE.PLAYING || state.paused || !state.clockOn || !(action.ms > 0)) return state;
+      const msLeft = Math.max(0, state.msLeft - action.ms);
+      const timeLeft = Math.ceil(msLeft / 1000);
+      const next = { ...state, msLeft, timeLeft, activeMs: state.activeMs + (state.msLeft - msLeft) };
+      if (msLeft === 0) return finish(next, END.TIME);
+      return timeLeft === state.timeLeft ? next : emit(next, 'tick', { timeLeft });
     }
+
+    case 'PRACTICE':
+      return { ...state, practice: true };
+
+    case 'END':
+      return state.phase === PHASE.PLAYING || state.phase === PHASE.RIDDLE ? finish(state, action.reason) : state;
 
     case 'CLEAR_ERROR':
       return state.hasError ? { ...state, hasError: false } : state;

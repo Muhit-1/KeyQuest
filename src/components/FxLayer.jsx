@@ -42,16 +42,21 @@ const FxLayer = () => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
+    const timers = new Set();
     const add = (list) => {
       if (list.length === 0) return;
       setItems((prev) => [...prev.slice(-60), ...list]);
       list.forEach((item) => {
-        setTimeout(() => setItems((prev) => prev.filter((p) => p.id !== item.id)), item.life);
+        const timer = setTimeout(() => {
+          timers.delete(timer);
+          setItems((prev) => prev.filter((p) => p.id !== item.id));
+        }, item.life);
+        timers.add(timer);
       });
     };
     const float = (text, tone, x, y, life = 1000) => ({ id: ++seq, kind: 'float', text, tone, x, y, life });
 
-    return store.onEvent((event, state) => {
+    const unsubscribe = store.onEvent((event, state) => {
       if (prefersReducedMotion()) return;
       if (event.type === 'word') {
         const { x, y } = anchor();
@@ -70,6 +75,10 @@ const FxLayer = () => {
         add(burst(window.innerWidth / 2, window.innerHeight * 0.32, 56));
       }
     });
+    return () => {
+      unsubscribe();
+      timers.forEach(clearTimeout);
+    };
   }, [store]);
 
   return createPortal(

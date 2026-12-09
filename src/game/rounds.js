@@ -29,9 +29,12 @@ const isUsable = (p) =>
 
 export const preparePassages = (rawList) => rawList.map(preparePassage).filter(isUsable);
 
-/** Passages get longer as a run goes on: short ones first, anything after round four. */
-export const maxLengthFor = (roundNo) => {
-  if (roundNo <= 2) return 140;
+/**
+ * Passages get longer as a run goes on: short ones first, anything after round
+ * four. A one-minute run stays on short ones, so its questions can be reached.
+ */
+export const maxLengthFor = (roundNo, duration = Infinity) => {
+  if (duration <= 60 || roundNo <= 2) return 140;
   if (roundNo <= 4) return 230;
   return Infinity;
 };
@@ -48,7 +51,7 @@ export const buildRound = (passage, rng) => ({
 });
 
 /** Hands out each passage at most once per run. Returns null when they are all used. */
-export const createSession = (passages, rng) => {
+export const createSession = (passages, rng, duration) => {
   const used = new Set();
   let roundNo = 0;
   return {
@@ -56,7 +59,7 @@ export const createSession = (passages, rng) => {
       const open = passages.map((_, index) => index).filter((index) => !used.has(index));
       if (open.length === 0) return null;
       roundNo += 1;
-      const max = maxLengthFor(roundNo);
+      const max = maxLengthFor(roundNo, duration);
       const fitting = open.filter((index) => passages[index].passage.length <= max);
       const pool = fitting.length > 0 ? fitting : open;
       const index = pool[rng.int(pool.length)];

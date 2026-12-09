@@ -26,7 +26,7 @@ const HowToModal = ({ open, onClose }) => (
       <ol className="guide__list">
         <li><b>Type the passage.</b> It can be a line, a dialogue or a short story. Use your keyboard or tap the keys on screen. Capital and small letters are different keys: tap <b>shift</b> on screen (or hold Shift) for a capital.</li>
         <li><b>Answer the riddle.</b> A question about what you just read. Pick the answer with a click or the 1–4 keys.</li>
-        <li><b>Keep going.</b> A correct answer adds {GAME_CONFIG.BONUS_TIME} seconds. The clock stops while you think.</li>
+        <li><b>Beat the clock.</b> Pick 1, 2 or 5 minutes. The clock starts with your first key on each passage and stops while you answer.</li>
       </ol>
 
       <h3>Scoring</h3>
@@ -51,7 +51,8 @@ const HowToModal = ({ open, onClose }) => (
 
       <h3>Daily challenge</h3>
       <p>
-        Once a day (UTC) everyone gets the same passages. Play it daily to build a streak and share your result.
+        Once a day (UTC) everyone gets the same passages. You have one scored try; later replays are practice.
+        Play daily to build a streak and share your result.
       </p>
 
       <h3>Controls</h3>

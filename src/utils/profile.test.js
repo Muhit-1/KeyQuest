@@ -1,17 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { recordRun, getProfile, getDaily } from './profile';
-import { getBestScore } from './leaderboard';
+import { recordRun, getProfile, getDaily, getBest, claimDailyAttempt, hasDailyAttempt } from './profile';
 
 const run = (over = {}) => ({
-  mode: 'classic', score: 100, wpm: 40, accuracy: 95, bestStreak: 4, wordsCleared: 12, riddlesSolved: 2, ...over
+  mode: 'classic', duration: 60, score: 100, wpm: 40, accuracy: 95, bestStreak: 4, wordsCleared: 12, riddlesSolved: 2, ...over
 });
 
 describe('recordRun', () => {
   it('flags and stores a new best score', () => {
     expect(recordRun(run({ score: 100 })).isNewBest).toBe(true);
-    expect(getBestScore()).toBe(100);
+    expect(getBest('60')).toBe(100);
     expect(recordRun(run({ score: 90 })).isNewBest).toBe(false);
     expect(recordRun(run({ score: 130 })).isNewBest).toBe(true);
+  });
+
+  it('keeps a separate best for each run length and for the daily', () => {
+    recordRun(run({ duration: 300, score: 900 }));
+    expect(recordRun(run({ duration: 60, score: 100 })).isNewBest).toBe(true);
+    recordRun(run({ mode: 'daily', duration: 120, score: 250 }), '2026-12-01');
+    expect(getProfile().bests).toEqual({ 60: 100, 120: 0, 300: 900, daily: 250 });
   });
 
   it('a score of zero is never a best', () => {
@@ -52,12 +58,18 @@ describe('daily streak', () => {
     expect(daily('2026-12-05').streak).toBe(1);
   });
 
-  it('keeps the best score of the day', () => {
+  it('only the first finished run of a day counts', () => {
     daily('2026-12-01', 100);
-    daily('2026-12-01', 60);
-    expect(getDaily('2026-12-01').today.score).toBe(100);
     daily('2026-12-01', 180);
-    expect(getDaily('2026-12-01').today.score).toBe(180);
+    expect(getDaily('2026-12-01').today.score).toBe(100);
+  });
+
+  it('the scored try can be claimed once a day', () => {
+    expect(hasDailyAttempt('2026-12-01')).toBe(false);
+    expect(claimDailyAttempt('2026-12-01')).toBe(true);
+    expect(claimDailyAttempt('2026-12-01')).toBe(false);
+    expect(getDaily('2026-12-01').used).toBe(true);
+    expect(claimDailyAttempt('2026-12-02')).toBe(true);
   });
 
   it('getDaily shows a dead streak as 0', () => {

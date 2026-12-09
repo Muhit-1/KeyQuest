@@ -2,7 +2,8 @@ import React, { useRef, useState } from 'react';
 import Modal from './Modal';
 import Button from './Button';
 import Icon from './Icon';
-import { getTopScores, exportData, importData } from '../utils/leaderboard';
+import { getTopScores, exportData, importData, OLDER } from '../utils/leaderboard';
+import { CATEGORY_IDS, categoryLabel } from '../game/categories';
 import { downloadBlob } from '../utils/share';
 import { TEXTS, GAME_CONFIG } from '../constants/texts';
 
@@ -12,16 +13,28 @@ const formatDate = (iso) => {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-const ScoreBoardModal = ({ open, onClose, notify }) => {
-  const [scores, setScores] = useState(() => getTopScores(GAME_CONFIG.LEADERBOARD_LIMIT).data);
+const load = (id) => getTopScores(GAME_CONFIG.LEADERBOARD_LIMIT, id).data;
+
+const ScoreBoardModal = ({ open, category = CATEGORY_IDS[0], onClose, notify }) => {
+  const [tab, setTab] = useState(category);
+  const [scores, setScores] = useState(() => load(category));
   const fileRef = useRef(null);
 
-  // Reload the list every time the modal opens
+  // Every time the modal opens, show the run length being played or chosen
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setScores(getTopScores(GAME_CONFIG.LEADERBOARD_LIMIT).data);
+    if (open) {
+      setTab(category);
+      setScores(load(category));
+    }
   }
+
+  const choose = (id) => {
+    setTab(id);
+    setScores(load(id));
+  };
+  const tabs = open && load(OLDER).length > 0 ? [...CATEGORY_IDS, OLDER] : CATEGORY_IDS;
 
   const handleExport = () => {
     downloadBlob(new Blob([exportData()], { type: 'application/json' }), 'keyquest-scores.json');
@@ -34,7 +47,7 @@ const ScoreBoardModal = ({ open, onClose, notify }) => {
     if (!file) return;
     const result = importData(await file.text());
     if (result.success) {
-      setScores(getTopScores(GAME_CONFIG.LEADERBOARD_LIMIT).data);
+      setScores(load(tab));
       notify(result.added ? `Imported ${result.added} score${result.added === 1 ? '' : 's'}.` : 'Nothing new to import.');
     } else {
       notify(result.error);
@@ -55,6 +68,14 @@ const ScoreBoardModal = ({ open, onClose, notify }) => {
         </>
       )}
     >
+      <div className="segs segs--board" role="group" aria-label={TEXTS.RUN_LENGTH_LABEL}>
+        {tabs.map((id) => (
+          <button key={id} type="button" className="seg" aria-pressed={tab === id} onClick={() => choose(id)}>
+            {categoryLabel(id)}
+          </button>
+        ))}
+      </div>
+
       {scores.length > 0 ? (
         <ol className="rows">
           {scores.map((entry, index) => (
@@ -66,7 +87,6 @@ const ScoreBoardModal = ({ open, onClose, notify }) => {
                   {formatDate(entry.time)}
                   {entry.wpm ? ` · ${entry.wpm} WPM` : ''}
                   {entry.accuracy ? ` · ${entry.accuracy}%` : ''}
-                  {entry.mode === 'daily' && <span className="chip chip--tiny"><Icon name="calendar" size={11} /> Daily</span>}
                 </span>
               </span>
               <span className="row__s">{entry.score.toLocaleString()}</span>

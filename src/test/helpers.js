@@ -17,13 +17,33 @@ export const fixturePassages = preparePassages([
   make(3, "It's a fine day: sunny, warm and bright. Let's go for a long walk outside.")
 ]);
 
-export const makeStore = (overrides = {}) =>
-  createGameStore({
+/** A store on a fake clock: `wait` moves time on, `advance` also lets the store notice. */
+export const makeStore = (overrides = {}) => {
+  let time = 1000000;
+  let spent = false;
+  const store = createGameStore({
     passages: fixturePassages,
     seedFor: () => 'test-seed',
+    today: () => '2026-12-10',
+    now: () => time,
+    daily: {
+      used: () => spent,
+      claim: () => {
+        if (spent) return false;
+        spent = true;
+        return true;
+      }
+    },
     record: () => ({ isNewBest: false, isNewBestWpm: false, isNewBestStreak: false, daily: null }),
     ...overrides
   });
+  store.wait = (ms) => { time += ms; };
+  store.advance = (ms) => {
+    time += ms;
+    store.tick();
+  };
+  return store;
+};
 
 export const currentChar = (store) => {
   const s = store.getState();

@@ -133,7 +133,7 @@ const RiddleModal = ({ open, round, result, lives, onAnswer, onContinue }) => {
           <div className="verdict__t">{result.correct ? TEXTS.RIDDLE_CORRECT : TEXTS.RIDDLE_WRONG}</div>
           <p>
             {result.correct
-              ? `+${result.points} points${result.timeGained ? ` and +${result.timeGained} seconds` : ''}${result.peeked ? ' (you peeked)' : ''}.`
+              ? `+${result.points} points${result.peeked ? ' (you peeked)' : ''}.`
               : gameEnds
                 ? 'That was your last life.'
                 : `You lose a life. ${result.livesLeft} left.`}

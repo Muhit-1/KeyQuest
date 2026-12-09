@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
-  saveScore, getTopScores, getBestScore, setBestScore, getPlayerName, getPlayerHighScore, exportData, importData
+  saveScore, getTopScores, getPlayerName, getPlayerHighScore, exportData, importData, OLDER
 } from './leaderboard';
+import { recordRun, getBest } from './profile';
 
 describe('saveScore / getTopScores', () => {
   it('saves and sorts best first', () => {
@@ -17,8 +18,8 @@ describe('saveScore / getTopScores', () => {
   });
 
   it('stores optional stats', () => {
-    saveScore('Ana', 10, { wpm: 55, accuracy: 97, mode: 'daily' });
-    expect(getTopScores().data[0]).toMatchObject({ wpm: 55, accuracy: 97, mode: 'daily' });
+    saveScore('Ana', 10, { wpm: 55, accuracy: 97, category: 'daily' });
+    expect(getTopScores().data[0]).toMatchObject({ wpm: 55, accuracy: 97, category: 'daily', mode: 'daily' });
   });
 
   it('rejects bad names and scores', () => {
@@ -50,25 +51,40 @@ describe('saveScore / getTopScores', () => {
   });
 });
 
-describe('best score', () => {
-  it('defaults to 0 and stores a new best', () => {
-    expect(getBestScore()).toBe(0);
-    setBestScore(77);
-    expect(getBestScore()).toBe(77);
+describe('boards', () => {
+  it('lists each run length on its own', () => {
+    saveScore('Short', 100, { category: '60' });
+    saveScore('Long', 900, { category: '300' });
+    expect(getTopScores(10, '60').data.map((e) => e.name)).toEqual(['Short']);
+    expect(getTopScores(10, '300').data.map((e) => e.name)).toEqual(['Long']);
+  });
+
+  it('keeps scores saved under older rules on their own list', () => {
+    localStorage.setItem('keyquest_leaderboard', JSON.stringify([{ id: 'x', name: 'Old', score: 5000, time: '2026-11-01' }]));
+    saveScore('New', 10, { category: '60' });
+    expect(getTopScores(10, OLDER).data.map((e) => e.name)).toEqual(['Old']);
+    expect(getTopScores(10, '60').data.map((e) => e.name)).toEqual(['New']);
+  });
+
+  it('long runs never push short ones out of storage', () => {
+    saveScore('Short', 1, { category: '60' });
+    for (let i = 0; i < 60; i += 1) saveScore('Long', 500 + i, { category: '300' });
+    expect(getTopScores(100, '60').data).toHaveLength(1);
+    expect(getTopScores(100, '300').data).toHaveLength(50);
   });
 });
 
 describe('export / import', () => {
   it('round-trips scores into a clean browser', () => {
-    saveScore('Ana', 150, { wpm: 60, accuracy: 95 });
-    setBestScore(150);
+    saveScore('Ana', 150, { wpm: 60, accuracy: 95, category: '60' });
+    recordRun({ mode: 'classic', duration: 60, score: 150, wpm: 60, bestStreak: 3, wordsCleared: 20 });
     const file = exportData();
 
     localStorage.clear();
     const result = importData(file);
     expect(result).toEqual({ success: true, added: 1 });
-    expect(getTopScores().data[0]).toMatchObject({ name: 'Ana', score: 150, wpm: 60 });
-    expect(getBestScore()).toBe(150);
+    expect(getTopScores(10, '60').data[0]).toMatchObject({ name: 'Ana', score: 150, wpm: 60 });
+    expect(getBest('60')).toBe(150);
   });
 
   it('does not duplicate scores when imported twice', () => {

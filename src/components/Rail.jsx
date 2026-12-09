@@ -22,7 +22,9 @@ const Hearts = ({ lives }) => (
  * Top bar. Left: the numbers that matter (time, lives, score). Middle: the
  * logo. Right: icon-only controls.
  */
-const Rail = ({ state, best, muted, onToggleMute, onScores, onHowTo, onPause, onRestart, onQuit }) => {
+const Rail = ({
+  state, best, scoredDaily = false, muted, onToggleMute, onScores, onHowTo, onPause, onRestart, onQuit
+}) => {
   const inRun = state.phase === PHASE.PLAYING || state.phase === PHASE.RIDDLE;
   const clockLow = state.phase === PHASE.PLAYING && state.timeLeft <= 10;
 
@@ -88,8 +90,11 @@ const Rail = ({ state, best, muted, onToggleMute, onScores, onHowTo, onPause, on
             {state.phase === PHASE.PLAYING && (
               <Button variant="secondary" size="sm" iconOnly icon="pause" label={TEXTS.PAUSE_BUTTON} onClick={onPause} />
             )}
-            <Button variant="secondary" size="sm" iconOnly icon="restart" label={TEXTS.RESTART_BUTTON} className="rail-extra" onClick={onRestart} />
-            <Button variant="secondary" size="sm" iconOnly icon="exit" label={TEXTS.QUIT_BUTTON} className="rail-extra" onClick={onQuit} />
+            {/* The scored daily try cannot be restarted, and ending it is confirmed in the pause dialog */}
+            {!scoredDaily && (
+              <Button variant="secondary" size="sm" iconOnly icon="restart" label={TEXTS.RESTART_BUTTON} className="rail-extra" onClick={onRestart} />
+            )}
+            <Button variant="secondary" size="sm" iconOnly icon="exit" label={TEXTS.QUIT_BUTTON} className="rail-extra" onClick={scoredDaily ? onPause : onQuit} />
           </>
         )}
       </div>

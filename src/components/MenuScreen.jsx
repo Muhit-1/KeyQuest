@@ -3,6 +3,7 @@ import Hero from './Hero';
 import Button from './Button';
 import Icon from './Icon';
 import { TEXTS, GAME_CONFIG } from '../constants/texts';
+import { lengthLabel, categoryLabel, categoryOf } from '../game/categories';
 
 const STEPS = [
   [TEXTS.STEP_1_TITLE, TEXTS.STEP_1_BODY],
@@ -12,10 +13,11 @@ const STEPS = [
 ];
 
 const MenuScreen = ({
-  mode, onMode, selectedTime, customTime, customInvalid,
-  onPreset, onCustom, onStart, onHowTo, daily, profile
+  mode, onMode, selectedTime, onPreset, onStart, onHowTo, daily, profile
 }) => {
   const isDaily = mode === 'daily';
+  const category = categoryOf({ mode, duration: selectedTime });
+  const startLabel = !isDaily ? TEXTS.START_GAME_BUTTON : daily.used ? TEXTS.PRACTICE_BUTTON : TEXTS.START_DAILY_BUTTON;
 
   return (
     <main className="stage">
@@ -59,30 +61,13 @@ const MenuScreen = ({
                       key={time}
                       type="button"
                       className="seg"
-                      aria-pressed={selectedTime === time && !customTime}
+                      aria-pressed={selectedTime === time}
                       onClick={() => onPreset(time)}
                     >
-                      {time}s
+                      {lengthLabel(time)}
                     </button>
                   ))}
                 </div>
-                <label className={`custom${customInvalid ? ' custom--bad' : ''}`} htmlFor="customSec">
-                  <span className="sr-only">
-                    {TEXTS.CUSTOM_TIME_LABEL} {TEXTS.RUN_LENGTH_LABEL}, {GAME_CONFIG.MIN_CUSTOM_TIME} to {GAME_CONFIG.MAX_CUSTOM_TIME} {TEXTS.SECONDS_LABEL}
-                  </span>
-                  <input
-                    id="customSec"
-                    type="number"
-                    inputMode="numeric"
-                    min={GAME_CONFIG.MIN_CUSTOM_TIME}
-                    max={GAME_CONFIG.MAX_CUSTOM_TIME}
-                    value={customTime}
-                    onChange={onCustom}
-                    placeholder={TEXTS.CUSTOM_TIME_LABEL}
-                    title={`${GAME_CONFIG.MIN_CUSTOM_TIME}–${GAME_CONFIG.MAX_CUSTOM_TIME} ${TEXTS.SECONDS_LABEL}`}
-                    aria-invalid={customInvalid}
-                  />
-                </label>
               </div>
             </div>
           )}
@@ -95,15 +80,15 @@ const MenuScreen = ({
                   <Icon name="flame" size={14} /> {daily.streak} day streak
                 </span>
                 <span className="chip">
-                  {daily.today ? `${TEXTS.DAILY_DONE}: ${daily.today.score.toLocaleString()} pts` : 'Not played yet'}
+                  {daily.today ? `${TEXTS.DAILY_DONE}: ${daily.today.score.toLocaleString()} pts` : daily.used ? 'Try used' : 'Not played yet'}
                 </span>
-                <span className="hint">{TEXTS.DAILY_BLURB}</span>
+                <span className="hint">{daily.used ? TEXTS.DAILY_USED : TEXTS.DAILY_FRESH}</span>
               </div>
             </div>
           )}
 
           <Button variant="primary" size="lg" onClick={onStart} data-autofocus>
-            {isDaily ? TEXTS.START_DAILY_BUTTON : TEXTS.START_GAME_BUTTON}
+            {startLabel}
           </Button>
         </div>
 
@@ -113,7 +98,7 @@ const MenuScreen = ({
 
         {profile.runs > 0 && (
           <dl className="profile" aria-label="Your records">
-            <div><dt>Best score</dt><dd>{profile.bestScore.toLocaleString()}</dd></div>
+            <div><dt>Best · {categoryLabel(category)}</dt><dd>{profile.bests[category].toLocaleString()}</dd></div>
             <div><dt>Best WPM</dt><dd>{profile.bestWpm}</dd></div>
             <div><dt>Best combo</dt><dd>{profile.bestStreak}</dd></div>
             <div><dt>Runs</dt><dd>{profile.runs}</dd></div>

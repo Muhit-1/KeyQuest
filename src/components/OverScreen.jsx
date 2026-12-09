@@ -5,19 +5,21 @@ import { TEXTS } from '../constants/texts';
 import { END } from '../game/reducer';
 import { useCountUp } from '../hooks/useCountUp';
 import { dayKey } from '../game/rng';
+import { categoryOf, categoryLabel } from '../game/categories';
 import { buildShareText, renderShareCard, downloadBlob, shareResult } from '../utils/share';
 
 const HEADLINES = {
   [END.TIME]: TEXTS.OVER_TIME_UP,
   [END.LIVES]: TEXTS.OVER_OUT_OF_LIVES,
-  [END.CLEARED]: TEXTS.OVER_ALL_CLEAR
+  [END.CLEARED]: TEXTS.OVER_ALL_CLEAR,
+  [END.LEFT]: TEXTS.OVER_LEFT
 };
 
 const OverScreen = ({ result, records, saved, onSave, onPlayAgain, onMenu, notify }) => {
   const shownScore = useCountUp(result.score, 900);
   const isDaily = result.mode === 'daily';
   const streak = records?.daily?.streak ?? 0;
-  const today = dayKey();
+  const today = result.day || dayKey();
   const riddlesTotal = result.riddlesSolved + result.riddlesMissed;
 
   const handleShare = async () => {
@@ -66,7 +68,7 @@ const OverScreen = ({ result, records, saved, onSave, onPlayAgain, onMenu, notif
         </dl>
 
         <div className="badges">
-          {records?.isNewBest && <span className="badge"><Icon name="star" size={13} /> {TEXTS.NEW_HIGH_SCORE}</span>}
+          {records?.isNewBest && <span className="badge"><Icon name="star" size={13} /> {TEXTS.NEW_HIGH_SCORE} · {categoryLabel(categoryOf(result))}</span>}
           {records?.isNewBestWpm && <span className="badge"><Icon name="bolt" size={13} /> {TEXTS.NEW_BEST_WPM}</span>}
           {isDaily && streak > 0 && (
             <span className="badge badge--hot"><Icon name="flame" size={13} /> {streak} day streak</span>
@@ -82,12 +84,17 @@ const OverScreen = ({ result, records, saved, onSave, onPlayAgain, onMenu, notif
         <div className="over__acts">
           <Button variant="primary" size="lg" onClick={onPlayAgain} data-autofocus>{TEXTS.PLAY_AGAIN_BUTTON}</Button>
         </div>
+        {result.practice && <p className="note">{TEXTS.PRACTICE_NOTE}</p>}
         <div className="over__acts over__acts--row">
-          <Button variant="secondary" icon={saved ? 'check' : 'trophy'} onClick={onSave} disabled={saved}>
-            {saved ? TEXTS.SAVED_BUTTON : TEXTS.SAVE_SCORE_BUTTON}
-          </Button>
-          <Button variant="secondary" icon="share" onClick={handleShare}>{TEXTS.SHARE_BUTTON}</Button>
-          <Button variant="secondary" icon="download" onClick={handleCard}>{TEXTS.CARD_BUTTON}</Button>
+          {!result.practice && (
+            <>
+              <Button variant="secondary" icon={saved ? 'check' : 'trophy'} onClick={onSave} disabled={saved}>
+                {saved ? TEXTS.SAVED_BUTTON : TEXTS.SAVE_SCORE_BUTTON}
+              </Button>
+              <Button variant="secondary" icon="share" onClick={handleShare}>{TEXTS.SHARE_BUTTON}</Button>
+              <Button variant="secondary" icon="download" onClick={handleCard}>{TEXTS.CARD_BUTTON}</Button>
+            </>
+          )}
           <Button variant="quiet" onClick={onMenu}>{TEXTS.BACK_TO_MENU_BUTTON}</Button>
         </div>
       </div>

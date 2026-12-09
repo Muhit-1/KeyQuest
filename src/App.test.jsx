@@ -53,7 +53,7 @@ describe('KeyQuest app', () => {
     render(<App />);
     startGame();
     const bar = screen.getByRole('banner');
-    expect(within(bar).getByText('1:30')).toBeInTheDocument();
+    expect(within(bar).getByText('1:00')).toBeInTheDocument();
     expect(within(bar).getByRole('img', { name: /lives left/ })).toBeInTheDocument();
     expect(screen.queryByText(/Round \d+ of/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Word \d+ of/)).not.toBeInTheDocument();
@@ -152,6 +152,41 @@ describe('KeyQuest app', () => {
     fireEvent.click(screen.getByRole('button', { name: /Mute sound/ }));
     expect(screen.getByRole('button', { name: /Unmute sound/ })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: /Unmute sound/ }));
+  });
+
+  it('offers only 1, 2 and 5 minute runs', () => {
+    render(<App />);
+    const group = screen.getByRole('group', { name: 'Run length' });
+    expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['1 min', '2 min', '5 min']);
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+  });
+
+  it('shows a separate scoreboard for each run length', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: '2 min' }));
+    fireEvent.click(screen.getByRole('button', { name: /Scores/ }));
+    const board = screen.getByRole('dialog', { name: /Top scores/ });
+    expect(within(board).getByRole('button', { name: '2 min' })).toHaveAttribute('aria-pressed', 'true');
+    ['1 min', '5 min', 'Daily'].forEach((name) => expect(within(board).getByRole('button', { name })).toBeInTheDocument());
+  });
+
+  it('gives the daily one scored try: no restart, ending is confirmed, replays are practice', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Daily/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Play daily/ }));
+    act(() => { fireEvent.keyDown(window, { key: currentPassage()[0] }); });
+    expect(screen.queryByRole('button', { name: 'Restart' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quit' }));
+    const dialog = screen.getByRole('dialog', { name: /Take a breath/ });
+    expect(within(dialog).getByText(/one scored try/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: /End run/ }));
+    expect(screen.getByText('Run ended')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Play again/ }));
+    expect(screen.getByRole('button', { name: 'Restart' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Quit' }));
+    expect(screen.getByRole('button', { name: /Practice daily/ })).toBeInTheDocument();
   });
 
   it('quits back to the menu', () => {

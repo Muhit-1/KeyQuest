@@ -44,7 +44,7 @@
 
 ## What it is
 
-KeyQuest is a browser typing game with a twist: every round is a passage (a line, a dialogue, a fact or a short story) that you type word for word. When you finish it, a riddle opens: a question about what you just read. A right answer earns points and extra seconds. Flawless words build a combo multiplier; a wrong answer costs a life.
+KeyQuest is a browser typing game with a twist: every round is a passage (a line, a dialogue, a fact or a short story) that you type word for word. When you finish it, a riddle opens: a question about what you just read. A right answer earns points. Flawless words build a combo multiplier; a wrong answer costs a life.
 
 **It is a static site by design.** It is built to live on GitHub Pages: no server, no database, no environment variables. Scores, records and the daily streak live in your browser's `localStorage`, and an export/import button moves them between devices. A shared online leaderboard would need a backend, so it is deliberately not part of this project.
 
@@ -68,15 +68,15 @@ On phones the board still fits at 375px, and dialogs become bottom sheets.
 
 | | |
 |---|---|
-| **Classic and Daily** | Classic: pick 60/90/120 seconds or any value from 30 to 600. Daily: one shared challenge a day (same passages for everyone, UTC) with a streak counter. |
+| **Classic and Daily** | Classic: 1, 2 or 5 minutes, each with its own best score and scoreboard. Daily: one shared challenge a day (same passages for everyone, UTC), one scored try, with a streak counter. |
 | **Passages, not words** | 50 original passages in five kinds: dialogues, facts, puzzles, stories and quotes. Type them exactly, spaces and punctuation included. |
 | **A question about what you read** | The passage is hidden when the riddle opens. You can peek, but it is worth half and skips the speed bonus. |
 | **Answers are shuffled** | Options are shuffled every time, so there is no "always pick 1". |
 | **Combo multiplier** | Flawless words in a row raise your multiplier up to ×4. A wrong key resets it. A passage with no wrong key earns a perfect bonus. |
 | **Lives** | Two lives: a wrong riddle answer costs one instead of ending the run. |
-| **Rising difficulty** | A run opens with short passages (under 140 characters) and moves to longer ones. |
+| **Rising difficulty** | A run opens with short passages (under 140 characters) and moves to longer ones. A 1 minute run stays on short ones. |
 | **Live speed and accuracy** | WPM and accuracy sit under the passage while you type, and are the big numbers on the end screen. |
-| **Real stats** | WPM, accuracy, best combo, riddles solved, perfect passages. Lifetime bests are tracked and celebrated. |
+| **Real stats** | WPM, accuracy, best combo, riddles solved, perfect passages. Bests are tracked per run length and celebrated. |
 | **Physical + on-screen input** | Type on your keyboard or tap the keycap deck (letters, space and punctuation); the next key glows. |
 | **Synthesised sound** | A soft mechanical-keyboard click, a pentatonic note that climbs with your combo, chimes for wins, a low thud for misses. One shared audio engine, mute toggle remembered. |
 | **Compact top bar** | Time, lives and score on the left; sound, pause, restart and quit as icon-only buttons on the right. |
@@ -90,7 +90,7 @@ On phones the board still fits at 375px, and dialogs become bottom sheets.
 ## How to play
 
 1. **Pick a mode.** Classic (choose a length) or the Daily challenge.
-2. **Type the passage.** Use your keyboard or tap the keys. Capital and small letters are different keys: hold Shift, or tap the on-screen **shift** key once for a capital. Spaces and punctuation count too.
+2. **Type the passage.** Use your keyboard or tap the keys. Capital and small letters are different keys: hold Shift, or tap the on-screen **shift** key once for a capital. Spaces and punctuation count too. The clock starts with your first key.
 3. **Answer the riddle**, a question about the passage, with a click or the `1`–`4` keys. The clock stops while you think.
 4. **Keep going** until time or lives run out, then share or save your score.
 
@@ -127,20 +127,22 @@ Every 5 flawless words in a row raise the multiplier by one, up to ×4. Riddles 
 
 ### The clock and lives
 
-- The clock counts down only while you type. It is paused during riddles and when the game is paused.
-- A correct riddle adds **+15 seconds**, capped at your run length or 120 seconds, whichever is larger.
+- Runs are 1, 2 or 5 minutes. Nothing adds time, so scores of the same length are comparable.
+- On every passage the clock starts with your first key, so you can read before you type. It is stopped during riddles and when the game is paused, and it counts real elapsed time, so pausing cannot stretch it.
 - You start with **2 lives**. A wrong riddle answer costs one. The run ends when time or lives run out, or when every passage has been used.
 - The clock turns red and ticks in the last 10 seconds.
 
 ### Rounds
 
 - One passage per round, then one question about it. Each passage is used at most once per run.
-- Rounds 1–2 use passages up to 140 characters, rounds 3–4 up to 230, and from round 5 anything goes.
+- Rounds 1–2 use passages up to 140 characters, rounds 3–4 up to 230, and from round 5 anything goes. A 1 minute run uses only passages up to 140.
 - A character only counts when it matches exactly (`a` and `A` are different keys). A wrong key never advances you and never changes the text on screen.
 
 ### Daily challenge
 
-The seed is the UTC date, so everyone gets the same passages and answer order for 120 seconds. Playing on consecutive days builds a streak; missing a day resets it. Replays are allowed and your best score of the day is kept.
+The seed is the UTC date, so everyone gets the same passages and answer order for 120 seconds. Playing on consecutive days builds a streak; missing a day resets it.
+
+You get **one scored try** a day, spent by your first key. That run cannot be restarted; quitting it, or closing the tab, records the score you had. Later replays are practice: nothing is saved. (This is a static site, so the limit lives in your browser and is not tamper-proof.)
 
 ---
 
@@ -187,6 +189,7 @@ KeyQuest/
     ├── data/passages.json     The passages and their questions
     ├── game/                  Pure game logic (no React, no DOM)
     │   ├── reducer.js           State machine: keys, ticks, riddles, lives, results
+    │   ├── categories.js        Run lengths + daily: what keeps its own best and board
     │   ├── charset.js           Which characters are typeable, key ids, word splitting
     │   ├── store.js             Reducer + timers + storage, synchronous event stream
     │   ├── rounds.js            Passage preparation, length bands, shuffling, sessions
@@ -243,11 +246,9 @@ Tunables live in `GAME_CONFIG` in [`src/constants/texts.js`](src/constants/texts
 
 | Key | Default | Meaning |
 |---|---|---|
-| `INITIAL_TIME` | `90` | Default run length (seconds) |
-| `TIME_PRESETS` | `[60, 90, 120]` | Preset buttons |
-| `MIN_CUSTOM_TIME` / `MAX_CUSTOM_TIME` | `30` / `600` | Custom length bounds |
+| `INITIAL_TIME` | `60` | Default run length (seconds) |
+| `TIME_PRESETS` | `[60, 120, 300]` | Run lengths (seconds); each has its own best and board |
 | `DAILY_DURATION` | `120` | Daily challenge length |
-| `BONUS_TIME` / `MAX_TIME` | `15` / `120` | Riddle time bonus and its cap floor |
 | `POINTS_PER_WORD` / `POINTS_PERFECT_PASSAGE` | `2` / `15` | Per word, and the no-mistake bonus |
 | `POINTS_PER_RIDDLE` / `POINTS_PEEKED_RIDDLE` | `30` / `15` | Riddle points, with and without peeking |
 | `POINTS_QUICK_RIDDLE` / `QUICK_RIDDLE_MS` | `10` / `8000` | Speed bonus |
@@ -288,14 +289,13 @@ All keys are written to `localStorage`; nothing leaves your device.
 
 | Key | Contents |
 |---|---|
-| `keyquest_leaderboard` | Up to 100 `{ id, name, score, time, wpm, accuracy, mode }` entries |
-| `keyquest_best_score` | Personal best score |
-| `keyquest_profile` | Lifetime runs, best WPM, best combo, words typed |
-| `keyquest_daily` | Last daily date, streak and recent daily results |
+| `keyquest_leaderboard` | `{ id, name, score, time, wpm, accuracy, category, mode }` entries, up to 50 per category (`60`, `120`, `300`, `daily`) |
+| `keyquest_profile` | Lifetime runs, best WPM, best combo, words typed, best score per category |
+| `keyquest_daily` | Last daily date, streak, recent daily results and the day whose try was used |
 | `keyquest_player_name` | Name pre-filled when saving |
 | `keyquest_muted` | Sound on/off |
 
-Reads are validated and every call degrades gracefully if storage is unavailable. **Export** (in the Scores dialog) writes everything to `keyquest-scores.json`; **Import** merges a file into this browser without overwriting anything, and rejects anything that is not a KeyQuest export.
+Reads are validated and every call degrades gracefully if storage is unavailable. **Export** (in the Scores dialog) writes everything to `keyquest-scores.json`; **Import** merges a file into this browser without overwriting anything, and rejects anything that is not a KeyQuest export. Scores saved before run lengths had separate boards stay under an **Older** tab.
 
 The scoreboard is deliberately **not authoritative**. It is a personal record, not a competitive ranking.
 

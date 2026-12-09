@@ -40,10 +40,10 @@
     "id": 5,
     "category": "Quote",
     "passage": "To be, or not to be, that is the question.",
-    "question": "Which Shakespeare play opens this famous speech?",
-    "options": ["Hamlet","Macbeth","Othello","King Lear"],
+    "question": "What is the question, according to the speaker?",
+    "options": ["To be or not to be","To stay or to go","To know or not to know","To act or to wait"],
     "correctAnswer": 0,
-    "why": "These are the first words of Hamlet's best-known soliloquy."
+    "why": "The line names it: to be, or not to be."
   },
   {
     "id": 6,
@@ -301,10 +301,10 @@
     "id": 34,
     "category": "Quote",
     "passage": "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness.",
-    "question": "Which author opened a famous novel with these lines?",
-    "options": ["Charles Dickens","Jane Austen","Mark Twain","Herman Melville"],
+    "question": "Besides the age of wisdom, it was also the age of what?",
+    "options": ["Foolishness","Darkness","Reason","Innocence"],
     "correctAnswer": 0,
-    "why": "They open A Tale of Two Cities by Charles Dickens."
+    "why": "It was the age of wisdom, it was the age of foolishness."
   },
   {
     "id": 35,

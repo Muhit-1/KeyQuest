@@ -15,10 +15,11 @@ import Footer from './components/Footer';
 import { StoreContext, useGameState } from './hooks/GameContext';
 import { useGameEffects, useGlobalShortcuts } from './hooks/useGameEffects';
 import { createGameStore } from './game/store';
+import { categoryOf } from './game/categories';
 import { PHASE } from './game/reducer';
 import { multiplierFor, calcWpm, calcAccuracy } from './game/scoring';
-import { getBestScore, getPlayerName, saveScore } from './utils/leaderboard';
-import { getDaily, getProfile } from './utils/profile';
+import { getPlayerName, saveScore } from './utils/leaderboard';
+import { getBest, getDaily, getProfile } from './utils/profile';
 import { validatePlayerName } from './utils/security';
 import { isMuted, setMuted, onMuteChange } from './utils/audio';
 import { GAME_CONFIG } from './constants/texts';
@@ -29,8 +30,6 @@ const Game = ({ store }) => {
   // Menu choices
   const [mode, setMode] = useState('classic');
   const [selectedTime, setSelectedTime] = useState(GAME_CONFIG.INITIAL_TIME);
-  const [customTime, setCustomTime] = useState('');
-  const [customInvalid, setCustomInvalid] = useState(false);
 
   // Overlays and feedback
   const [showScores, setShowScores] = useState(false);
@@ -38,7 +37,6 @@ const Game = ({ store }) => {
   const [showHowTo, setShowHowTo] = useState(false);
   const [savedRunId, setSavedRunId] = useState(null);
   const [playerName, setPlayerName] = useState(getPlayerName);
-  const [best, setBest] = useState(getBestScore);
   const [muted, setMutedState] = useState(isMuted);
   const [toast, setToast] = useState('');
   const [announcement, setAnnouncement] = useState('');
@@ -69,9 +67,6 @@ const Game = ({ store }) => {
   }, [announce]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
-  // The stored best only changes when a run ends
-  useEffect(() => { setBest(getBestScore()); }, [state.records]);
-
   useEffect(() => onMuteChange(setMutedState), []);
   const toggleMute = useCallback(() => setMuted(!isMuted()), []);
 
@@ -86,26 +81,11 @@ const Game = ({ store }) => {
   useGameEffects(store, phase, paused, announce);
   useGlobalShortcuts({ store, phase, onStart: isOver ? playAgain : startGame, onToggleMute: toggleMute });
 
-  // Menu handlers
-  const handlePreset = (time) => {
-    setSelectedTime(time);
-    setCustomTime('');
-    setCustomInvalid(false);
-  };
-  const handleCustom = (event) => {
-    const raw = event.target.value;
-    setCustomTime(raw);
-    const value = Number.parseInt(raw, 10);
-    const ok = Number.isFinite(value) && value >= GAME_CONFIG.MIN_CUSTOM_TIME && value <= GAME_CONFIG.MAX_CUSTOM_TIME;
-    setCustomInvalid(raw !== '' && !ok);
-    if (ok) setSelectedTime(value);
-  };
-
   const handleSave = (name) => {
     const validation = validatePlayerName(name);
     if (!validation.isValid) return { success: false, error: validation.error };
     const { result } = state;
-    const saved = saveScore(validation.sanitized, result.score, { wpm: result.wpm, accuracy: result.accuracy, mode: result.mode });
+    const saved = saveScore(validation.sanitized, result.score, { wpm: result.wpm, accuracy: result.accuracy, category: categoryOf(result) });
     if (!saved.success) return saved;
     setPlayerName(validation.sanitized);
     setSavedRunId(state.runId);
@@ -115,6 +95,9 @@ const Game = ({ store }) => {
   };
 
   // Derived values
+  // Bests and boards are per run length: show the one being played or chosen
+  const category = isMenu ? categoryOf({ mode, duration: selectedTime }) : categoryOf(state);
+  const scoredDaily = inRun && state.mode === 'daily' && !state.practice && state.correctKeys + state.wrongKeys > 0;
   const menuData = isMenu ? { daily: getDaily(), profile: getProfile() } : null;
 
   const mult = multiplierFor(state.streak);
@@ -128,7 +111,8 @@ const Game = ({ store }) => {
       <div className="shell">
         <Rail
           state={state}
-          best={best}
+          best={getBest(category)}
+          scoredDaily={scoredDaily}
           muted={muted}
           onToggleMute={toggleMute}
           onScores={() => setShowScores(true)}
@@ -143,10 +127,7 @@ const Game = ({ store }) => {
             mode={mode}
             onMode={setMode}
             selectedTime={selectedTime}
-            customTime={customTime}
-            customInvalid={customInvalid}
-            onPreset={handlePreset}
-            onCustom={handleCustom}
+            onPreset={setSelectedTime}
             onStart={startGame}
             onHowTo={() => setShowHowTo(true)}
             daily={menuData.daily}
@@ -164,7 +145,7 @@ const Game = ({ store }) => {
               multiplier={mult}
               wpm={liveWpm}
               accuracy={liveAccuracy}
-              showHint={state.roundNo === 1 && state.pos === 0}
+              showHint={!state.clockOn && state.pos === 0}
             />
 
             <Keyboard disabled={!isPlaying || paused} hintChar={hintChar} />
@@ -197,11 +178,12 @@ const Game = ({ store }) => {
       />
       <PauseModal
         open={isPlaying && paused}
+        scoredDaily={scoredDaily}
         onResume={() => store.resume()}
         onRestart={playAgain}
         onQuit={() => store.menu()}
       />
-      <ScoreBoardModal open={showScores} onClose={() => setShowScores(false)} notify={notify} />
+      <ScoreBoardModal open={showScores} category={category} onClose={() => setShowScores(false)} notify={notify} />
       <SaveScoreModal
         open={showSave}
         score={state.result?.score ?? 0}

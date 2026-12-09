@@ -5,27 +5,26 @@ import {
 } from '../test/helpers';
 import { GAME_CONFIG } from '../constants/texts';
 import { PHASE, END } from './reducer';
-import { clampDuration } from './store';
+import { toRunLength } from './store';
 
 afterEach(() => vi.useRealTimers());
 
 describe('starting a run', () => {
   it('starts playing with full lives and time on the first passage', () => {
     const store = makeStore();
-    store.start({ duration: 45 });
+    store.start({ duration: 120 });
     const s = store.getState();
     expect(s.phase).toBe(PHASE.PLAYING);
-    expect(s.timeLeft).toBe(45);
+    expect(s.timeLeft).toBe(120);
     expect(s.lives).toBe(GAME_CONFIG.STARTING_LIVES);
     expect(s.pos).toBe(0);
     expect(typeof s.round.passage).toBe('string');
     expect(s.round.wordCount).toBeGreaterThan(5);
   });
 
-  it('clamps custom durations into the allowed range', () => {
-    expect(clampDuration(5)).toBe(GAME_CONFIG.MIN_CUSTOM_TIME);
-    expect(clampDuration(9999)).toBe(GAME_CONFIG.MAX_CUSTOM_TIME);
-    expect(clampDuration('abc')).toBe(GAME_CONFIG.INITIAL_TIME);
+  it('only allows the 1, 2 and 5 minute runs', () => {
+    expect([60, 120, 300].map(toRunLength)).toEqual([60, 120, 300]);
+    [45, 600, 'abc', undefined].forEach((v) => expect(toRunLength(v)).toBe(GAME_CONFIG.INITIAL_TIME));
   });
 
   it('daily mode ignores the chosen duration', () => {
@@ -231,24 +230,69 @@ describe('events', () => {
 });
 
 describe('the clock', () => {
-  it('ticks down and ends the run at zero', () => {
+  const started = (duration = 60) => {
     const store = makeStore();
-    store.start({ duration: 30 });
-    for (let i = 0; i < 30; i += 1) store.tick();
+    store.start({ duration });
+    store.key(currentChar(store));
+    return store;
+  };
+
+  it('does not start until the first key', () => {
+    const store = makeStore();
+    store.start();
+    store.advance(10000);
+    expect(store.getState().timeLeft).toBe(60);
+    store.key(currentChar(store));
+    store.advance(10000);
+    expect(store.getState().timeLeft).toBe(50);
+  });
+
+  it('counts down and ends the run at zero', () => {
+    const store = started();
+    store.advance(59000);
+    expect(store.getState().timeLeft).toBe(1);
+    store.advance(1000);
     const s = store.getState();
     expect(s.phase).toBe(PHASE.OVER);
     expect(s.endReason).toBe(END.TIME);
+    expect(s.result.activeMs).toBe(60000);
   });
 
-  it('does not tick while paused or during a riddle', () => {
-    const store = makeStore();
-    store.start({ duration: 60 });
+  it('pausing again and again cannot stop it', () => {
+    const store = started();
+    for (let i = 0; i < 20; i += 1) {
+      store.wait(900);
+      store.pause();
+      store.resume();
+    }
+    expect(store.getState().timeLeft).toBe(42);
+  });
+
+  it('does not charge for time spent paused', () => {
+    const store = started();
     store.pause();
-    store.tick();
-    expect(store.getState().timeLeft).toBe(60);
+    store.advance(30000);
     store.resume();
+    store.advance(1000);
+    expect(store.getState().timeLeft).toBe(59);
+  });
+
+  it('ignores a key typed after time ran out', () => {
+    const store = started();
+    store.wait(61000);
+    store.key(currentChar(store));
+    expect(store.getState().phase).toBe(PHASE.OVER);
+    expect(store.getState().correctKeys).toBe(1);
+  });
+
+  it('stops during the riddle, and waits for the first key of the next passage', () => {
+    const store = started();
     typePassage(store);
-    store.tick();
+    store.advance(20000);
+    expect(store.getState().timeLeft).toBe(60);
+    store.answer(correctIndex(store));
+    store.next();
+    store.advance(20000);
     expect(store.getState().timeLeft).toBe(60);
   });
 
@@ -269,13 +313,13 @@ describe('riddles', () => {
     return store;
   };
 
-  it('a right answer scores, adds time and moves to the next round', () => {
+  it('a right answer scores, adds no time and moves to the next round', () => {
     const store = toRiddle();
     const before = store.getState();
     store.answer(correctIndex(store));
     expect(store.getState().riddleResult.correct).toBe(true);
     expect(store.getState().score).toBeGreaterThanOrEqual(before.score + GAME_CONFIG.POINTS_PER_RIDDLE);
-    expect(store.getState().timeLeft).toBe(before.timeLeft + GAME_CONFIG.BONUS_TIME);
+    expect(store.getState().timeLeft).toBe(before.timeLeft);
     store.next();
     expect(store.getState().phase).toBe(PHASE.PLAYING);
     expect(store.getState().roundNo).toBe(2);
@@ -311,12 +355,6 @@ describe('riddles', () => {
     expect(r.peeked).toBe(true);
     expect(r.quick).toBe(false);
     expect(r.points).toBe(GAME_CONFIG.POINTS_PEEKED_RIDDLE);
-  });
-
-  it('bonus time is capped', () => {
-    const store = toRiddle(GAME_CONFIG.MAX_TIME);
-    store.answer(correctIndex(store));
-    expect(store.getState().timeLeft).toBe(GAME_CONFIG.MAX_TIME);
   });
 
   it('a wrong answer costs a life but the run goes on', () => {
@@ -373,11 +411,11 @@ describe('the result', () => {
   it('reports stats and records the run exactly once', () => {
     const record = vi.fn(() => ({ isNewBest: true, isNewBestWpm: false, isNewBestStreak: false, daily: null }));
     const store = makeStore({ record });
-    store.start({ duration: 30 });
+    store.start();
     typeWords(store, 1);
     store.key(wrongKey(store));
-    for (let i = 0; i < 30; i += 1) store.tick();
-    store.tick(); // extra ticks after the end must do nothing
+    store.advance(60000);
+    store.advance(1000); // extra ticks after the end must do nothing
 
     const { result, records } = store.getState();
     expect(record).toHaveBeenCalledTimes(1);
@@ -398,5 +436,78 @@ describe('the result', () => {
     expect(s.phase).toBe(PHASE.MENU);
     expect(s.score).toBe(0);
     expect(s.round).toBeNull();
+  });
+});
+
+describe('the daily scored try', () => {
+  const recorder = () => vi.fn(() => ({ isNewBest: false, isNewBestWpm: false, isNewBestStreak: false, daily: null }));
+  const playDaily = (record, extra) => {
+    const store = makeStore({ record, ...extra });
+    store.start({ mode: 'daily' });
+    return store;
+  };
+
+  it('is spent by the first key, and leaving records the score reached', () => {
+    const record = recorder();
+    const store = playDaily(record);
+    typeWords(store, 1);
+    store.menu();
+    expect(store.getState().phase).toBe(PHASE.OVER);
+    expect(store.getState().endReason).toBe(END.LEFT);
+    expect(record).toHaveBeenCalledTimes(1);
+
+    store.menu();
+    expect(store.getState().phase).toBe(PHASE.MENU);
+    store.start({ mode: 'daily' });
+    expect(store.getState().practice).toBe(true);
+    typePassage(store);
+    store.answer(wrongIndex(store));
+    store.menu();
+    expect(record).toHaveBeenCalledTimes(1);
+    expect(store.getState().phase).toBe(PHASE.MENU);
+  });
+
+  it('is kept when you leave before typing anything', () => {
+    const record = recorder();
+    const store = playDaily(record);
+    store.menu();
+    expect(store.getState().phase).toBe(PHASE.MENU);
+    store.start({ mode: 'daily' });
+    expect(store.getState().practice).toBe(false);
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it('is recorded when the run is restarted or the page closes', () => {
+    const record = recorder();
+    const restarted = playDaily(record);
+    restarted.key(currentChar(restarted));
+    restarted.start({ mode: 'daily' });
+    expect(record).toHaveBeenCalledTimes(1);
+    expect(restarted.getState().practice).toBe(true);
+
+    const closed = playDaily(record);
+    closed.key(currentChar(closed));
+    closed.leave();
+    expect(record).toHaveBeenCalledTimes(2);
+  });
+
+  it('turns into practice if another tab spent the try first', () => {
+    const record = recorder();
+    const store = playDaily(record, { daily: { used: () => false, claim: () => false } });
+    store.key(currentChar(store));
+    expect(store.getState().practice).toBe(true);
+    store.advance(GAME_CONFIG.DAILY_DURATION * 1000);
+    expect(store.getState().phase).toBe(PHASE.OVER);
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it('leaving a classic run records nothing', () => {
+    const record = recorder();
+    const store = makeStore({ record });
+    store.start();
+    typeWords(store, 1);
+    store.menu();
+    expect(store.getState().phase).toBe(PHASE.MENU);
+    expect(record).not.toHaveBeenCalled();
   });
 });

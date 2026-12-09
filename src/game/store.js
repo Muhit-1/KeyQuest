@@ -8,29 +8,37 @@
  */
 import passagesJson from '../data/passages.json';
 import { GAME_CONFIG } from '../constants/texts';
-import { reduce, createInitialState, PHASE } from './reducer';
-import { createRng, dailySeed } from './rng';
+import { reduce, createInitialState, PHASE, END } from './reducer';
+import { createRng, dailySeed, dayKey } from './rng';
 import { preparePassages, createSession } from './rounds';
-import { recordRun } from '../utils/profile';
+import { recordRun, hasDailyAttempt, claimDailyAttempt } from '../utils/profile';
 
 export const ALL_PASSAGES = preparePassages(passagesJson.passages);
 export const ERROR_FLASH_MS = 350;
 
-export const clampDuration = (seconds) => {
-  const value = Number.parseInt(seconds, 10);
-  if (!Number.isFinite(value)) return GAME_CONFIG.INITIAL_TIME;
-  return Math.min(Math.max(value, GAME_CONFIG.MIN_CUSTOM_TIME), GAME_CONFIG.MAX_CUSTOM_TIME);
+const PRACTICE_RECORDS = { isNewBest: false, isNewBestWpm: false, isNewBestStreak: false, daily: null };
+
+export const toRunLength = (seconds) => {
+  const value = Number(seconds);
+  return GAME_CONFIG.TIME_PRESETS.includes(value) ? value : GAME_CONFIG.INITIAL_TIME;
 };
+
+const isTicking = (s) => s.phase === PHASE.PLAYING && !s.paused && s.clockOn;
+const inRun = (s) => s.phase === PHASE.PLAYING || s.phase === PHASE.RIDDLE;
+const hasTyped = (s) => s.correctKeys + s.wrongKeys > 0;
 
 export const createGameStore = ({
   passages = ALL_PASSAGES,
   now = () => Date.now(),
+  today = dayKey,
   seedFor = dailySeed,
-  record = recordRun
+  record = recordRun,
+  daily: dailyTry = { used: hasDailyAttempt, claim: claimDailyAttempt }
 } = {}) => {
   let state = createInitialState();
   let session = null;
   let openedAt = 0;
+  let lastTickAt = 0;
   let errorTimer = null;
   const listeners = new Set();
   const eventListeners = new Set();
@@ -41,19 +49,37 @@ export const createGameStore = ({
     if (next === prev) return prev;
 
     if (next.phase === PHASE.OVER && prev.phase !== PHASE.OVER) {
-      next = { ...next, records: record(next.result) };
+      next = { ...next, records: next.result.practice ? PRACTICE_RECORDS : record(next.result) };
     }
     if (next.phase === PHASE.RIDDLE && prev.phase !== PHASE.RIDDLE) openedAt = now();
+    if (isTicking(next) && !isTicking(prev)) lastTickAt = now();
 
     state = next;
 
-    if (next.event?.type === 'miss') {
+    if (next.event?.type === 'miss' && next.event !== prev.event) {
       clearTimeout(errorTimer);
       errorTimer = setTimeout(() => commit({ type: 'CLEAR_ERROR' }), ERROR_FLASH_MS);
     }
     if (next.event && next.event !== prev.event) eventListeners.forEach((fn) => fn(next.event, next));
     listeners.forEach((fn) => fn());
     return next;
+  };
+
+  /** Charges the clock for the real time since it was last looked at. */
+  const syncClock = () => {
+    if (!isTicking(state)) return;
+    const at = now();
+    const ms = at - lastTickAt;
+    lastTickAt = at;
+    commit({ type: 'TICK', ms });
+  };
+
+  /** The one scored daily try, once started, always ends with a recorded score. */
+  const isScoredDaily = (s) => s.mode === 'daily' && !s.practice && inRun(s) && hasTyped(s);
+  const settle = () => {
+    if (!isScoredDaily(state)) return false;
+    commit({ type: 'END', reason: END.LEFT });
+    return true;
   };
 
   return {
@@ -68,25 +94,49 @@ export const createGameStore = ({
     },
 
     start({ mode = 'classic', duration = GAME_CONFIG.INITIAL_TIME } = {}) {
+      settle();
       clearTimeout(errorTimer);
       const daily = mode === 'daily';
-      const seconds = daily ? GAME_CONFIG.DAILY_DURATION : clampDuration(duration);
-      session = createSession(passages, createRng(daily ? seedFor() : null));
-      commit({ type: 'START', mode, duration: seconds, runId: now(), round: session.nextRound() });
+      const seconds = daily ? GAME_CONFIG.DAILY_DURATION : toRunLength(duration);
+      const day = today();
+      session = createSession(passages, createRng(daily ? seedFor() : null), seconds);
+      commit({
+        type: 'START', mode, duration: seconds, runId: now(), round: session.nextRound(),
+        day, practice: daily && dailyTry.used(day)
+      });
     },
-    key: (key) => commit({ type: 'KEY', key }),
-    tick: () => commit({ type: 'TICK' }),
+    key(key) {
+      syncClock();
+      const before = state;
+      commit({ type: 'KEY', key });
+      // The first key of a daily run spends today's scored try
+      if (state.mode === 'daily' && !state.practice && !hasTyped(before) && hasTyped(state) && !dailyTry.claim(state.day)) {
+        commit({ type: 'PRACTICE' });
+      }
+    },
+    tick: syncClock,
     answer: (index, peeked = false) => commit({ type: 'ANSWER', index, peeked, answerMs: now() - openedAt }),
     next() {
       if (state.phase !== PHASE.RIDDLE || !state.riddleResult) return;
       const done = state.riddleResult.livesLeft <= 0;
       commit({ type: 'CONTINUE', next: done || !session ? null : session.nextRound() });
     },
-    pause: () => commit({ type: 'PAUSE' }),
+    pause() {
+      syncClock();
+      commit({ type: 'PAUSE' });
+    },
     resume: () => commit({ type: 'RESUME' }),
+    /** Leaving a scored daily run shows its result first; otherwise straight to the menu. */
     menu() {
       clearTimeout(errorTimer);
+      syncClock();
+      if (settle()) return;
       commit({ type: 'MENU' });
+    },
+    /** The page is closing: keep the scored daily result. */
+    leave() {
+      syncClock();
+      settle();
     },
     dispose() {
       clearTimeout(errorTimer);

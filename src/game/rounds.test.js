@@ -46,7 +46,12 @@ describe('preparePassages', () => {
 
 describe('maxLengthFor', () => {
   it('starts short and unlocks longer passages as rounds go by', () => {
-    expect([1, 2, 3, 4, 5, 9].map(maxLengthFor)).toEqual([140, 140, 230, 230, Infinity, Infinity]);
+    expect([1, 2, 3, 4, 5, 9].map((n) => maxLengthFor(n))).toEqual([140, 140, 230, 230, Infinity, Infinity]);
+  });
+
+  it('keeps a one minute run on short passages', () => {
+    expect([1, 5, 9].map((n) => maxLengthFor(n, 60))).toEqual([140, 140, 140]);
+    expect(maxLengthFor(5, 300)).toBe(Infinity);
   });
 });
 

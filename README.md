@@ -8,7 +8,7 @@
   <strong>Type fast. Think faster.</strong><br />
   A typing and riddle game. Type a line, a dialogue or a story, then answer a question about it, or switch to longer fun passages with no questions.
 </p>
-
+ 
 <p align="center">
   React 18 · Vite · 100% static · No backend, no accounts, no keys
 </p>

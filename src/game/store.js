@@ -7,13 +7,15 @@
  * an event the way batched React state could.
  */
 import passagesJson from '../data/passages.json';
+import flowJson from '../data/flow.json';
 import { GAME_CONFIG } from '../constants/texts';
 import { reduce, createInitialState, PHASE, END } from './reducer';
 import { createRng, dailySeed, dayKey } from './rng';
-import { preparePassages, createSession } from './rounds';
-import { recordRun, hasDailyAttempt, claimDailyAttempt } from '../utils/profile';
+import { preparePassages, prepareFlowPassages, createSession } from './rounds';
+import { recordRun, hasDailyAttempt, claimDailyAttempt, getTypingTotals } from '../utils/profile';
 
 export const ALL_PASSAGES = preparePassages(passagesJson.passages);
+export const ALL_FLOW_PASSAGES = prepareFlowPassages(flowJson.passages);
 export const ERROR_FLASH_MS = 350;
 
 const PRACTICE_RECORDS = { isNewBest: false, isNewBestWpm: false, isNewBestStreak: false, daily: null };
@@ -24,15 +26,17 @@ export const toRunLength = (seconds) => {
 };
 
 const isTicking = (s) => s.phase === PHASE.PLAYING && !s.paused && s.clockOn;
-const inRun = (s) => s.phase === PHASE.PLAYING || s.phase === PHASE.RIDDLE;
+const inRun = (s) => s.phase === PHASE.PLAYING || s.phase === PHASE.RIDDLE || s.phase === PHASE.REPORT;
 const hasTyped = (s) => s.correctKeys + s.wrongKeys > 0;
 
 export const createGameStore = ({
-  passages = ALL_PASSAGES,
+  passages = ALL_PASSAGES, // Quest and Daily
+  flowPassages = ALL_FLOW_PASSAGES,
   now = () => Date.now(),
   today = dayKey,
   seedFor = dailySeed,
   record = recordRun,
+  usual = getTypingTotals,
   daily: dailyTry = { used: hasDailyAttempt, claim: claimDailyAttempt }
 } = {}) => {
   let state = createInitialState();
@@ -93,16 +97,20 @@ export const createGameStore = ({
       return () => eventListeners.delete(fn);
     },
 
-    start({ mode = 'classic', duration = GAME_CONFIG.INITIAL_TIME } = {}) {
+    /** `repeat` opens a Flow run on the passage that was just on screen. */
+    start({ mode = 'classic', duration = GAME_CONFIG.INITIAL_TIME, repeat = false } = {}) {
       settle();
       clearTimeout(errorTimer);
       const daily = mode === 'daily';
       const seconds = daily ? GAME_CONFIG.DAILY_DURATION : toRunLength(duration);
       const day = today();
-      session = createSession(passages, createRng(daily ? seedFor() : null), seconds);
+      const flow = mode === 'flow';
+      const previous = flow && state.mode === 'flow' ? state.round : null;
+      session = createSession(flow ? flowPassages : passages, createRng(daily ? seedFor() : null), seconds);
+      if (previous) session.skip(previous.passageId);
       commit({
-        type: 'START', mode, duration: seconds, runId: now(), round: session.nextRound(),
-        day, practice: daily && dailyTry.used(day)
+        type: 'START', mode, duration: seconds, runId: now(), round: repeat && previous ? previous : session.nextRound(),
+        day, practice: daily && dailyTry.used(day), usual: usual()
       });
     },
     key(key) {
@@ -116,7 +124,14 @@ export const createGameStore = ({
     },
     tick: syncClock,
     answer: (index, peeked = false) => commit({ type: 'ANSWER', index, peeked, answerMs: now() - openedAt }),
+    /** Flow: type the same passage again. */
+    repeat: () => commit({ type: 'REPEAT' }),
+    end: () => commit({ type: 'END', reason: END.LEFT }),
     next() {
+      if (state.phase === PHASE.REPORT) {
+        commit({ type: 'ADVANCE', next: session ? session.nextRound() : null });
+        return;
+      }
       if (state.phase !== PHASE.RIDDLE || !state.riddleResult) return;
       const done = state.riddleResult.livesLeft <= 0;
       commit({ type: 'CONTINUE', next: done || !session ? null : session.nextRound() });

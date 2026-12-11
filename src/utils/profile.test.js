@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { recordRun, getProfile, getDaily, getBest, claimDailyAttempt, hasDailyAttempt } from './profile';
+import {
+  recordRun, getProfile, getDaily, getBest, claimDailyAttempt, hasDailyAttempt, getTypingTotals
+} from './profile';
 
 const run = (over = {}) => ({
   mode: 'classic', duration: 60, score: 100, wpm: 40, accuracy: 95, bestStreak: 4, wordsCleared: 12, riddlesSolved: 2, ...over
@@ -17,7 +19,19 @@ describe('recordRun', () => {
     recordRun(run({ duration: 300, score: 900 }));
     expect(recordRun(run({ duration: 60, score: 100 })).isNewBest).toBe(true);
     recordRun(run({ mode: 'daily', duration: 120, score: 250 }), '2026-12-01');
-    expect(getProfile().bests).toEqual({ 60: 100, 120: 0, 300: 900, daily: 250 });
+    expect(getProfile().bests).toMatchObject({ 60: 100, 120: 0, 300: 900, daily: 250 });
+  });
+
+  it('keeps Flow bests apart from Quest bests', () => {
+    recordRun(run({ score: 200 }));
+    expect(recordRun(run({ mode: 'flow', score: 80 })).isNewBest).toBe(true);
+    expect([getBest('60'), getBest('flow-60')]).toEqual([200, 80]);
+  });
+
+  it('adds up everything typed, for the "vs usual" figure', () => {
+    recordRun(run({ charsCleared: 100, activeMs: 30000 }));
+    recordRun(run({ charsCleared: 50, activeMs: 15000 }));
+    expect(getTypingTotals()).toEqual({ chars: 150, ms: 45000 });
   });
 
   it('a score of zero is never a best', () => {

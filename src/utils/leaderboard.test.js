@@ -59,6 +59,16 @@ describe('boards', () => {
     expect(getTopScores(10, '300').data.map((e) => e.name)).toEqual(['Long']);
   });
 
+  it('keeps Flow scores on their own list, also through export and import', () => {
+    saveScore('Quest', 100, { category: '60' });
+    saveScore('Flow', 70, { category: 'flow-60' });
+    const file = exportData();
+    localStorage.clear();
+    importData(file);
+    expect(getTopScores(10, 'flow-60').data).toMatchObject([{ name: 'Flow', mode: 'flow' }]);
+    expect(getTopScores(10, '60').data).toMatchObject([{ name: 'Quest', mode: 'classic' }]);
+  });
+
   it('keeps scores saved under older rules on their own list', () => {
     localStorage.setItem('keyquest_leaderboard', JSON.stringify([{ id: 'x', name: 'Old', score: 5000, time: '2026-11-01' }]));
     saveScore('New', 10, { category: '60' });

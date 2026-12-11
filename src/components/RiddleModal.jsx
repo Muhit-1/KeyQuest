@@ -70,7 +70,7 @@ const RiddleModal = ({ open, round, result, lives, onAnswer, onContinue }) => {
       closable={false}
       wide
       tone={result ? (result.correct ? 'good' : 'bad') : 'default'}
-      eyebrow={`${TEXTS.RIDDLE_EYEBROW} · ${round.category}`}
+      eyebrow={TEXTS.RIDDLE_EYEBROW}
       title={TEXTS.RIDDLE_TITLE}
       describedBy="riddleQuestion"
       headerExtra={(

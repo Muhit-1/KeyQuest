@@ -30,6 +30,12 @@ export const getProfile = () => {
 
 export const getBest = (category) => getProfile().bests[category] ?? 0;
 
+/** Everything typed in recorded runs: the base for "faster than usual". */
+export const getTypingTotals = () => {
+  const stored = readJSON(PROFILE_KEY, {});
+  return { chars: num(stored.typedChars), ms: num(stored.typedMs) };
+};
+
 export const getDaily = (today = dayKey()) => {
   const stored = readJSON(DAILY_KEY, {});
   const results = stored.results && typeof stored.results === 'object' ? stored.results : {};
@@ -75,6 +81,8 @@ export const recordRun = (result, today = result.day || dayKey()) => {
     bestWpm: Math.max(num(profile.bestWpm), result.wpm),
     bestStreak: Math.max(num(profile.bestStreak), result.bestStreak),
     wordsTyped: num(profile.wordsTyped) + result.wordsCleared,
+    typedChars: num(profile.typedChars) + num(result.charsCleared),
+    typedMs: num(profile.typedMs) + num(result.activeMs),
     bests: records.isNewBest ? { ...bests, [category]: result.score } : bests
   });
 

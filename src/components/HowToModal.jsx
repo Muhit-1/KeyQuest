@@ -6,10 +6,13 @@ import { GAME_CONFIG } from '../constants/texts';
 const KEYS = [
   ['A – Z · Space', 'Type the passage, punctuation included'],
   ['Shift', 'Capital letters: hold it, or tap it once on screen'],
+  ['Caps Lock', 'Works as usual; the game warns you when it is on'],
   ['1 – 4', 'Answer the riddle'],
   ['Esc', 'Pause or resume'],
-  ['Enter', 'Start, or continue after a riddle'],
-  ['M', 'Mute (menus and end screen)']
+  ['Enter', 'Start, continue after a riddle, or new Flow passage'],
+  ['R', 'Repeat the passage (Flow)'],
+  ['M', 'Mute (menus and end screen)'],
+  ['Sun / moon', 'Light or dark theme']
 ];
 
 const HowToModal = ({ open, onClose }) => (
@@ -25,8 +28,8 @@ const HowToModal = ({ open, onClose }) => (
       <h3>The loop</h3>
       <ol className="guide__list">
         <li><b>Type the passage.</b> It can be a line, a dialogue or a short story. Use your keyboard or tap the keys on screen. Capital and small letters are different keys: tap <b>shift</b> on screen (or hold Shift) for a capital.</li>
-        <li><b>Answer the riddle.</b> A question about what you just read. Pick the answer with a click or the 1–4 keys.</li>
-        <li><b>Beat the clock.</b> Pick 1, 2 or 5 minutes. The clock starts with your first key on each passage and stops while you answer.</li>
+        <li><b>Pick your style.</b> In <b>Quest</b> a question about what you just read follows each passage: answer with a click or the 1–4 keys. In <b>Flow</b> the passages are longer, and each one ends with a short report: repeat it (R) or take a new one (Enter).</li>
+        <li><b>Beat the clock.</b> Pick 1, 2 or 5 minutes. The clock starts with your first key on each passage and is stopped during riddles.</li>
       </ol>
 
       <h3>Scoring</h3>
@@ -45,8 +48,8 @@ const HowToModal = ({ open, onClose }) => (
       <p>
         Every {GAME_CONFIG.COMBO_STEP} flawless words in a row raise your multiplier, up to ×{1 + GAME_CONFIG.COMBO_MAX_BONUS}.
         A wrong key resets it, and it will not move on until you type the right one. You start with{' '}
-        {GAME_CONFIG.STARTING_LIVES} lives: a wrong riddle answer costs one and the run ends when they are gone.
-        Passages get longer as rounds go by.
+        {GAME_CONFIG.STARTING_LIVES} lives in Quest: a wrong riddle answer costs one and the run ends when they are gone.
+        Passages get longer as rounds go by. Quest, Flow and each run length keep their own best scores.
       </p>
 
       <h3>Daily challenge</h3>

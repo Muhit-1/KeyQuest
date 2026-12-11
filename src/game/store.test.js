@@ -511,3 +511,94 @@ describe('the daily scored try', () => {
     expect(record).not.toHaveBeenCalled();
   });
 });
+
+describe('Flow mode', () => {
+  const startFlow = (extra) => {
+    const store = makeStore({ usual: () => ({ chars: 0, ms: 0 }), ...extra });
+    store.start({ mode: 'flow' });
+    return store;
+  };
+
+  it('shows a report after the passage, with no riddle', () => {
+    const store = startFlow();
+    typePassage(store);
+    const s = store.getState();
+    expect(s.phase).toBe(PHASE.REPORT);
+    expect(s.passagesCleared).toBe(1);
+    expect(s.lives).toBe(GAME_CONFIG.STARTING_LIVES);
+  });
+
+  it('stops the clock on the report and until the next first key', () => {
+    const store = startFlow();
+    typePassage(store);
+    store.advance(30000);
+    store.next();
+    store.advance(30000);
+    expect(store.getState().timeLeft).toBe(60);
+    store.key(currentChar(store));
+    store.advance(1000);
+    expect(store.getState().timeLeft).toBe(59);
+  });
+
+  it('can repeat the same passage', () => {
+    const store = startFlow();
+    const { passage } = store.getState().round;
+    typePassage(store);
+    store.repeat();
+    expect(store.getState()).toMatchObject({ phase: PHASE.PLAYING, pos: 0, roundNo: 2, report: null });
+    expect(store.getState().round.passage).toBe(passage);
+    typePassage(store);
+    expect(store.getState().passagesCleared).toBe(2);
+  });
+
+  it('can move on to a new passage', () => {
+    const store = startFlow();
+    const first = store.getState().round.passage;
+    typePassage(store);
+    store.next();
+    expect(store.getState()).toMatchObject({ phase: PHASE.PLAYING, pos: 0, roundNo: 2 });
+    expect(store.getState().round.passage).not.toBe(first);
+  });
+
+  it('can open the next run on the same passage, or leave it out', () => {
+    const store = startFlow();
+    const first = store.getState().round.passage;
+    store.start({ mode: 'flow', repeat: true });
+    expect(store.getState().round.passage).toBe(first);
+    store.start({ mode: 'flow' });
+    expect(store.getState().round.passage).not.toBe(first);
+  });
+
+  it('reports the passage just typed: slips, accuracy and speed against usual', () => {
+    const store = startFlow({ usual: () => ({ chars: 100, ms: 60000 }) }); // 20 WPM
+    const { passage } = store.getState().round;
+    store.key(passage[0]);
+    store.advance(6000);
+    store.key(wrongKey(store));
+    typePassage(store);
+    const { report } = store.getState();
+    expect(report.slips).toEqual([[passage[1], 1]]);
+    expect(report.accuracy).toBe(Math.round((passage.length / (passage.length + 1)) * 100));
+    expect(report.wpm).toBe(Math.round(passage.length / 5 / 0.1));
+    expect(report.delta).toBe(report.wpm - 20);
+  });
+
+  it('can be ended from the report', () => {
+    const store = startFlow();
+    typePassage(store);
+    store.end();
+    expect(store.getState()).toMatchObject({ phase: PHASE.OVER, endReason: END.LEFT });
+  });
+
+  it('ends when every passage has been typed', () => {
+    const store = startFlow();
+    for (let i = 0; i < 3; i += 1) {
+      typePassage(store);
+      store.next();
+    }
+    const s = store.getState();
+    expect(s.phase).toBe(PHASE.OVER);
+    expect(s.endReason).toBe(END.CLEARED);
+    expect(s.result).toMatchObject({ mode: 'flow', passagesCleared: 3, riddlesSolved: 0 });
+  });
+});

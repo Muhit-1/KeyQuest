@@ -7,10 +7,11 @@ const KEYBOARD_LAYOUT = [
   ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', "'"],
   ['Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '?'],
-  ['SHIFT', ':', '-', 'SPACE', '!']
+  ['CAPS', 'SHIFT', ':', '-', 'SPACE', '!']
 ];
 
 const KEY_NAMES = {
+  CAPS: 'Caps Lock',
   SHIFT: 'Shift',
   SPACE: 'Space',
   "'": 'Apostrophe',
@@ -29,12 +30,12 @@ const isLetter = (id) => /^[A-Z]$/.test(id);
 /**
  * The keycap deck. Pure input + visuals: it never decides whether a key was
  * right. It sends keys to the store and flashes whatever the store reports.
- * Case matters, so there is a Shift key: tap it once and the next letter is a
- * capital. The physical keyboard sends exactly what you type.
+ * Case matters, so there are Shift (one capital) and Caps (stays on) keys. The
+ * physical keyboard sends exactly what you type; `capsLock` mirrors its state.
  * The physical-keyboard listener is bound once and always reads fresh props
  * through refs, so typing at speed never re-subscribes it.
  */
-const Keyboard = ({ disabled = false, hintChar = '' }) => {
+const Keyboard = ({ disabled = false, hintChar = '', capsLock = false }) => {
   const store = useStore();
   const buttons = useRef({});
   const timers = useRef({});
@@ -45,9 +46,13 @@ const Keyboard = ({ disabled = false, hintChar = '' }) => {
   const [held, setHeld] = useState(false); // the physical Shift key is down
   const shiftRef = useRef(false);
   const heldRef = useRef(false);
+  const [locked, setLocked] = useState(false); // from the on-screen Caps key
+  const capsOn = capsLock || locked;
+  const capsRef = useRef(false);
   shiftRef.current = shift;
   heldRef.current = held;
-  const upper = shift || held;
+  capsRef.current = capsOn;
+  const upper = shift || held || capsOn;
 
   const flash = useCallback((key, cls, ms) => {
     const el = buttons.current[key];
@@ -118,8 +123,12 @@ const Keyboard = ({ disabled = false, hintChar = '' }) => {
       setShift((value) => !value);
       return;
     }
+    if (id === 'CAPS') {
+      setLocked((value) => !value);
+      return;
+    }
     if (id === 'SPACE') store.key(' ');
-    else if (isLetter(id)) store.key(shiftRef.current || heldRef.current ? id : id.toLowerCase());
+    else if (isLetter(id)) store.key(shiftRef.current || heldRef.current || capsRef.current ? id : id.toLowerCase());
     else store.key(id);
     setShift(false);
   };
@@ -129,28 +138,34 @@ const Keyboard = ({ disabled = false, hintChar = '' }) => {
   // Which keycaps to light up for the next character
   const hintId = hintChar ? keyId(hintChar) : '';
   const needsShift = /^[A-Z]$/.test(hintChar);
-  const hinted = (id) => id === hintId || (id === 'SHIFT' && needsShift && !upper);
+  const hinted = (id) =>
+    id === hintId ||
+    (id === 'SHIFT' && needsShift && !upper) ||
+    (id === 'CAPS' && locked && /^[a-z]$/.test(hintChar)); // turn it off again
+
+  const WIDE = { SPACE: ' key--space', SHIFT: ' key--shift', CAPS: ' key--caps' };
+  const WORDS = { SPACE: 'space', SHIFT: 'shift', CAPS: 'caps' };
+  const PRESSED = { SHIFT: shift || held, CAPS: capsOn };
 
   return (
     <section className="deck no-select" aria-label="On-screen keyboard">
       {KEYBOARD_LAYOUT.map((row, rowIndex) => (
         <div className="deck__row" key={`row-${rowIndex}`}>
           {row.map((id, keyIndex) => {
-            const wide = id === 'SPACE' ? ' key--space' : id === 'SHIFT' ? ' key--shift' : '';
             return (
               <button
                 key={id}
                 ref={register(keyId(id))}
                 type="button"
                 tabIndex={-1}
-                className={`key${wide}${hinted(id) ? ' hintable' : ''}`}
+                className={`key${WIDE[id] ?? ''}${hinted(id) ? ' hintable' : ''}`}
                 style={{ animationDelay: `${rowIndex * 70 + keyIndex * 18}ms` }}
                 onPointerDown={press(id)}
                 disabled={disabled}
                 aria-label={KEY_NAMES[id] ?? `Key ${id}`}
-                aria-pressed={id === 'SHIFT' ? upper : undefined}
+                aria-pressed={PRESSED[id]}
               >
-                {id === 'SPACE' ? 'space' : id === 'SHIFT' ? 'shift' : isLetter(id) && !upper ? id.toLowerCase() : id}
+                {WORDS[id] ?? (isLetter(id) && !upper ? id.toLowerCase() : id)}
               </button>
             );
           })}

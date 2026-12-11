@@ -26,7 +26,9 @@ export const useGameEffects = (store, phase, paused, announce) => {
         sounds.word(event.mult);
         if (event.levelUp) sounds.combo(event.mult + 1);
         // Announcing every word would drown the screen reader: only the end of a passage
-        if (event.roundDone) {
+        if (event.roundDone && state.mode === 'flow') {
+          announce(`Passage clear: ${state.report.wpm} words per minute, ${state.report.accuracy} percent accuracy.`);
+        } else if (event.roundDone) {
           setTimeout(() => sounds.riddleOpen(), 220);
           announce(`${event.perfect ? 'Perfect passage. ' : 'Passage complete. '}Riddle time: ${state.round.question}`);
         }
@@ -111,7 +113,7 @@ export const useGlobalShortcuts = ({ store, phase, onStart, onToggleMute }) => {
         store.pause();
         return;
       }
-      if (phase === PHASE.PLAYING || phase === PHASE.RIDDLE) return;
+      if (phase !== PHASE.MENU && phase !== PHASE.OVER) return;
 
       if (event.key === 'Enter' && document.activeElement === document.body) {
         event.preventDefault();

@@ -29,6 +29,10 @@ const isUsable = (p) =>
 
 export const preparePassages = (rawList) => rawList.map(preparePassage).filter(isUsable);
 
+/** Flow passages are only typed, so they need no question. */
+export const prepareFlowPassages = (rawList) =>
+  rawList.map(preparePassage).filter((p) => p.passage.length >= MIN_PASSAGE_LENGTH && PASSAGE_RE.test(p.passage));
+
 /**
  * Passages get longer as a run goes on: short ones first, anything after round
  * four. A one-minute run stays on short ones, so its questions can be reached.
@@ -55,6 +59,10 @@ export const createSession = (passages, rng, duration) => {
   const used = new Set();
   let roundNo = 0;
   return {
+    /** Leaves one passage out of this run: the player has just typed it, or is repeating it. */
+    skip(id) {
+      passages.forEach((p, index) => { if (p.id === id) used.add(index); });
+    },
     nextRound() {
       const open = passages.map((_, index) => index).filter((index) => !used.has(index));
       if (open.length === 0) return null;

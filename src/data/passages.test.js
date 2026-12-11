@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import passagesJson from './passages.json';
-import { preparePassages } from '../game/rounds';
+import flowJson from './flow.json';
+import { preparePassages, prepareFlowPassages } from '../game/rounds';
 import { PASSAGE_RE } from '../game/charset';
 
 const { passages } = passagesJson;
-const CATEGORIES = ['Dialogue', 'Fact', 'Puzzle', 'Story', 'Quote'];
+const CATEGORIES = ['Dialogue', 'Fact', 'Puzzle', 'Story', 'Quote', 'Movie'];
 
 describe('passages.json', () => {
   it('has enough passages for a long run', () => {
@@ -51,5 +52,27 @@ describe('passages.json', () => {
       expect(p.options[p.correctAnswer], `#${p.id}`).toBeTruthy();
       expect(p.why.length, `#${p.id} why`).toBeGreaterThan(5);
     });
+  });
+});
+
+describe('flow.json', () => {
+  const flow = flowJson.passages;
+
+  it('has enough passages for a five minute run, none dropped', () => {
+    expect(flow.length).toBeGreaterThanOrEqual(20);
+    expect(prepareFlowPassages(flow)).toHaveLength(flow.length);
+    expect(new Set(flow.map((p) => p.id)).size).toBe(flow.length);
+  });
+
+  it('every passage is long enough to take about half a minute', () => {
+    flow.forEach((p) => {
+      expect(p.passage.length, `#${p.id}`).toBeGreaterThanOrEqual(250);
+      expect(p.passage.length, `#${p.id}`).toBeLessThanOrEqual(400);
+    });
+  });
+
+  it('shares no passage with Quest', () => {
+    const quest = new Set(passages.map((p) => p.passage));
+    expect(flow.filter((p) => quest.has(p.passage))).toEqual([]);
   });
 });

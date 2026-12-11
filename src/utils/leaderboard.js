@@ -11,7 +11,7 @@
 import { validatePlayerName } from './security';
 import { GAME_CONFIG } from '../constants/texts';
 import { readJSON, writeJSON, readString, writeString } from './storage';
-import { CATEGORY_IDS, DAILY, isCategory } from '../game/categories';
+import { CATEGORY_IDS, isCategory, modeOfCategory } from '../game/categories';
 import { cleanBests } from './profile';
 
 const LEADERBOARD_KEY = 'keyquest_leaderboard';
@@ -81,7 +81,7 @@ export const saveScore = (name, score, extra = {}) => {
     wpm: optionalNumber(extra.wpm, 400),
     accuracy: optionalNumber(extra.accuracy, 100),
     category: isCategory(extra.category) ? extra.category : undefined,
-    mode: extra.category === DAILY ? 'daily' : 'classic'
+    mode: modeOfCategory(extra.category)
   };
 
   const entries = trimEntries([...readEntries(), entry]);
@@ -149,7 +149,7 @@ const cleanEntry = (entry) => {
     wpm: optionalNumber(entry.wpm, 400),
     accuracy: optionalNumber(entry.accuracy, 100),
     category: isCategory(entry.category) ? entry.category : undefined,
-    mode: entry.mode === 'daily' ? 'daily' : 'classic'
+    mode: ['daily', 'flow'].includes(entry.mode) ? entry.mode : 'classic'
   };
 };
 
@@ -184,12 +184,16 @@ export const importData = (text) => {
   const theirs = data.profile && typeof data.profile === 'object' ? data.profile : {};
   const mine = cleanBests(profile.bests);
   const other = cleanBests(theirs.bests);
+  // characters and time belong together: keep the longer history of the two
+  const longer = maxNumber(theirs.typedMs, 0) > maxNumber(profile.typedMs, 0) ? theirs : profile;
   writeJSON(PROFILE_KEY, {
     bests: Object.fromEntries(CATEGORY_IDS.map((id) => [id, maxNumber(mine[id], other[id])])),
     runs: maxNumber(profile.runs, theirs.runs),
     bestWpm: maxNumber(profile.bestWpm, theirs.bestWpm),
     bestStreak: maxNumber(profile.bestStreak, theirs.bestStreak),
-    wordsTyped: maxNumber(profile.wordsTyped, theirs.wordsTyped)
+    wordsTyped: maxNumber(profile.wordsTyped, theirs.wordsTyped),
+    typedChars: maxNumber(longer.typedChars, 0),
+    typedMs: maxNumber(longer.typedMs, 0)
   });
 
   const daily = readJSON(DAILY_KEY, {});

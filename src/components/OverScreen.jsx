@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Button from './Button';
 import Icon from './Icon';
+import { isModalOpen } from './Modal';
 import { TEXTS } from '../constants/texts';
 import { END } from '../game/reducer';
 import { useCountUp } from '../hooks/useCountUp';
@@ -15,12 +16,31 @@ const HEADLINES = {
   [END.LEFT]: TEXTS.OVER_LEFT
 };
 
-const OverScreen = ({ result, records, saved, onSave, onPlayAgain, onMenu, notify }) => {
+// Time can run out mid-word: ignore keys still in flight before R means "repeat"
+export const REPEAT_ARM_MS = 800;
+
+const OverScreen = ({ result, records, saved, onSave, onPlayAgain, onRepeat, onMenu, notify }) => {
   const shownScore = useCountUp(result.score, 900);
   const isDaily = result.mode === 'daily';
   const streak = records?.daily?.streak ?? 0;
   const today = result.day || dayKey();
   const riddlesTotal = result.riddlesSolved + result.riddlesMissed;
+  const isFlow = result.mode === 'flow';
+  const repeatRef = useRef(onRepeat);
+  repeatRef.current = onRepeat;
+
+  useEffect(() => {
+    if (!isFlow) return undefined;
+    const shownAt = Date.now();
+    const onKeyDown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || isModalOpen()) return;
+      if (event.key?.toLowerCase() !== 'r' || Date.now() - shownAt < REPEAT_ARM_MS) return;
+      event.preventDefault();
+      repeatRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFlow]);
 
   const handleShare = async () => {
     const text = buildShareText(result, today, streak);
@@ -44,7 +64,9 @@ const OverScreen = ({ result, records, saved, onSave, onPlayAgain, onMenu, notif
   const stats = [
     ['Words', result.wordsCleared],
     ['Best combo', result.bestStreak],
-    ['Riddles', `${result.riddlesSolved}/${riddlesTotal}`],
+    isFlow
+      ? ['Passages', result.passagesCleared]
+      : ['Riddles', `${result.riddlesSolved}/${riddlesTotal}`],
     ['Perfect', result.perfectPassages ?? 0]
   ];
 
@@ -81,8 +103,19 @@ const OverScreen = ({ result, records, saved, onSave, onPlayAgain, onMenu, notif
           ))}
         </dl>
 
-        <div className="over__acts">
-          <Button variant="primary" size="lg" onClick={onPlayAgain} data-autofocus>{TEXTS.PLAY_AGAIN_BUTTON}</Button>
+        <div className={`over__acts${isFlow ? ' over__acts--pair' : ''}`}>
+          {isFlow ? (
+            <>
+              <Button variant="secondary" size="lg" icon="restart" onClick={onRepeat}>
+                {TEXTS.REPEAT_PASSAGE} <kbd>R</kbd>
+              </Button>
+              <Button variant="primary" size="lg" onClick={onPlayAgain} data-autofocus>
+                {TEXTS.NEW_PASSAGE} <kbd>Enter</kbd>
+              </Button>
+            </>
+          ) : (
+            <Button variant="primary" size="lg" onClick={onPlayAgain} data-autofocus>{TEXTS.PLAY_AGAIN_BUTTON}</Button>
+          )}
         </div>
         {result.practice && <p className="note">{TEXTS.PRACTICE_NOTE}</p>}
         <div className="over__acts over__acts--row">

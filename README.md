@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Type fast. Think faster.</strong><br />
-  A typing and riddle game. Type a line, a dialogue or a story, then answer a question about it.
+  A typing and riddle game. Type a line, a dialogue or a story, then answer a question about it, or switch to longer fun passages with no questions.
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@
 
 ## What it is
 
-KeyQuest is a browser typing game with a twist: every round is a passage (a line, a dialogue, a fact or a short story) that you type word for word. When you finish it, a riddle opens: a question about what you just read. A right answer earns points. Flawless words build a combo multiplier; a wrong answer costs a life.
+KeyQuest is a browser typing game with a twist: every round is a passage (a line, a dialogue, a fact or a short story) that you type word for word. In **Quest**, finishing it opens a riddle: a question about what you just read. A right answer earns points, a wrong one costs a life. In **Flow** there are no riddles: the passages are longer and just for fun, and after each one a short report lets you repeat it or take a new one. In both, flawless words build a combo multiplier.
 
 **It is a static site by design.** It is built to live on GitHub Pages: no server, no database, no environment variables. Scores, records and the daily streak live in your browser's `localStorage`, and an export/import button moves them between devices. A shared online leaderboard would need a backend, so it is deliberately not part of this project.
 
@@ -60,6 +60,10 @@ KeyQuest is a browser typing game with a twist: every round is a passage (a line
 |---|---|
 | <img src="docs/screenshots/03-riddle.jpg" alt="Riddle result" width="420" /> | <img src="docs/screenshots/04-over.jpg" alt="End screen" width="420" /> |
 
+| Flow, in the dark theme |
+|---|
+| <img src="docs/screenshots/05-flow-dark.jpg" alt="Flow mode in the dark theme" width="420" /> |
+
 On phones the board still fits at 375px, and dialogs become bottom sheets.
 
 ---
@@ -68,7 +72,10 @@ On phones the board still fits at 375px, and dialogs become bottom sheets.
 
 | | |
 |---|---|
-| **Classic and Daily** | Classic: 1, 2 or 5 minutes, each with its own best score and scoreboard. Daily: one shared challenge a day (same passages for everyone, UTC), one scored try, with a streak counter. |
+| **Quest, Flow and Daily** | Quest: facts, stories, book and film lines and puzzles, each with a riddle. Flow: sitcom and cartoon scenes, rap, songs and drama, all written for the game, with no riddles. Both come in 1, 2 or 5 minutes, and every mode and length has its own best score and scoreboard. Daily: one shared Quest challenge a day (same passages for everyone, UTC), one scored try, with a streak counter. |
+| **Flow report** | Speed, accuracy, the keys you slipped on and how you compare with your usual speed, then **Repeat passage** (`R`) or **New passage** (`Enter`). The end screen offers the same choice. |
+| **Light and dark** | Follows your device, with a sun/moon button in the top bar that remembers your choice. The dark theme is a deep teal-blue with the same fonts and keycaps. |
+| **Caps Lock** | A warning when your Caps Lock is on, and a **caps** key on the on-screen keyboard. |
 | **Passages, not words** | 50 original passages in five kinds: dialogues, facts, puzzles, stories and quotes. Type them exactly, spaces and punctuation included. |
 | **A question about what you read** | The passage is hidden when the riddle opens. You can peek, but it is worth half and skips the speed bonus. |
 | **Answers are shuffled** | Options are shuffled every time, so there is no "always pick 1". |
@@ -89,9 +96,9 @@ On phones the board still fits at 375px, and dialogs become bottom sheets.
 
 ## How to play
 
-1. **Pick a mode.** Classic (choose a length) or the Daily challenge.
+1. **Pick a mode.** Quest or Flow (choose a length), or the Daily challenge.
 2. **Type the passage.** Use your keyboard or tap the keys. Capital and small letters are different keys: hold Shift, or tap the on-screen **shift** key once for a capital. Spaces and punctuation count too. The clock starts with your first key.
-3. **Answer the riddle**, a question about the passage, with a click or the `1`–`4` keys. The clock stops while you think.
+3. **Quest and Daily: answer the riddle**, a question about the passage, with a click or the `1`–`4` keys. The clock stops while you think. **Flow:** read the report, then repeat the passage or take a new one.
 4. **Keep going** until time or lives run out, then share or save your score.
 
 ### Controls
@@ -100,9 +107,11 @@ On phones the board still fits at 375px, and dialogs become bottom sheets.
 |---|---|
 | `A`–`Z`, `Space`, `. , ' ? ! : -` | Type the passage (case matters) |
 | `Shift` | Capital letters (hold it, or tap the on-screen key once) |
+| `Caps Lock` | Works as usual; the game warns you when it is on |
 | `1`–`4` | Answer a riddle |
+| `R` | Flow: repeat the passage |
 | `Esc` | Pause or resume a run; close a dialog |
-| `Enter` | Start / play again; continue after a riddle |
+| `Enter` | Start / play again; continue after a riddle; new passage in Flow |
 | `M` | Mute (menus and end screen) |
 
 ---
@@ -129,7 +138,7 @@ Every 5 flawless words in a row raise the multiplier by one, up to ×4. Riddles 
 
 - Runs are 1, 2 or 5 minutes. Nothing adds time, so scores of the same length are comparable.
 - On every passage the clock starts with your first key, so you can read before you type. It is stopped during riddles and when the game is paused, and it counts real elapsed time, so pausing cannot stretch it.
-- You start with **2 lives**. A wrong riddle answer costs one. The run ends when time or lives run out, or when every passage has been used.
+- In Quest you start with **2 lives**. A wrong riddle answer costs one. Flow has no lives. The run ends when time or lives run out, or when every passage has been used.
 - The clock turns red and ticks in the last 10 seconds.
 
 ### Rounds
@@ -140,7 +149,7 @@ Every 5 flawless words in a row raise the multiplier by one, up to ×4. Riddles 
 
 ### Daily challenge
 
-The seed is the UTC date, so everyone gets the same passages and answer order for 120 seconds. Playing on consecutive days builds a streak; missing a day resets it.
+The Daily follows Quest rules. The seed is the UTC date, so everyone gets the same passages and answer order for 120 seconds. Playing on consecutive days builds a streak; missing a day resets it.
 
 You get **one scored try** a day, spent by your first key. That run cannot be restarted; quitting it, or closing the tab, records the score you had. Later replays are practice: nothing is saved. (This is a static site, so the limit lives in your browser and is not tamper-proof.)
 
@@ -179,23 +188,24 @@ KeyQuest/
 ├── index.html                 Vite entry, meta tags, fonts
 ├── vite.config.js             Vite + Vitest config, build-time CSP meta tag
 ├── eslint.config.js           ESLint flat config
-├── public/                    logo, manifest, _headers
+├── public/                    logo, manifest, _headers, theme.js (picks the theme before first paint)
 ├── docs/screenshots/          README images
 └── src/
     ├── main.jsx               Entry
     ├── App.jsx                Wires store, screens and dialogs together
     ├── index.css              The entire design system
     ├── constants/texts.js     All copy, GAME_CONFIG and links
-    ├── data/passages.json     The passages and their questions
+    ├── data/passages.json     Quest and Daily passages and their questions
+    ├── data/flow.json         Flow passages (typing only)
     ├── game/                  Pure game logic (no React, no DOM)
     │   ├── reducer.js           State machine: keys, ticks, riddles, lives, results
-    │   ├── categories.js        Run lengths + daily: what keeps its own best and board
+    │   ├── categories.js        Mode + run length: what keeps its own best and board
     │   ├── charset.js           Which characters are typeable, key ids, word splitting
     │   ├── store.js             Reducer + timers + storage, synchronous event stream
     │   ├── rounds.js            Passage preparation, length bands, shuffling, sessions
     │   ├── scoring.js           Combo multiplier, WPM, accuracy
     │   └── rng.js               Seeded random (daily challenge), UTC day helpers
-    ├── hooks/                 Context, sound/timer/shortcut effects, count-up
+    ├── hooks/                 Context, sound/timer/shortcut effects, theme, Caps Lock, count-up
     ├── components/            Screens, dialogs, Button, Modal, Keyboard, FxLayer ...
     ├── utils/
     │   ├── audio.js             Web Audio synth engine
@@ -277,7 +287,8 @@ Append to `src/data/passages.json`:
 - `passage` may contain only **letters, spaces and `. , ' ? ! : -`**, because those are the keys on the on-screen keyboard. No digits, quotes, dashes or accents. Use single spaces.
 - Keep a few passages under 140 characters: the first rounds of every run draw from them.
 - The question must be answerable from the passage alone. `correctAnswer` is a zero-based index, and options are shuffled at play time.
-- `category` is one of Dialogue, Fact, Puzzle, Story or Quote. `id` must be unique.
+- `category` is one of Dialogue, Fact, Puzzle, Story, Quote or Movie. It is for editors only: players never see it. `id` must be unique.
+- Flow passages go in `src/data/flow.json` with just `id`, `category` and `passage`, at least 250 characters long. Do not paste song lyrics or show scripts: those are copyrighted.
 
 `npm test` validates every passage: typeable characters, spacing, length, four distinct options and a valid answer.
 
@@ -289,11 +300,12 @@ All keys are written to `localStorage`; nothing leaves your device.
 
 | Key | Contents |
 |---|---|
-| `keyquest_leaderboard` | `{ id, name, score, time, wpm, accuracy, category, mode }` entries, up to 50 per category (`60`, `120`, `300`, `daily`) |
-| `keyquest_profile` | Lifetime runs, best WPM, best combo, words typed, best score per category |
+| `keyquest_leaderboard` | `{ id, name, score, time, wpm, accuracy, category, mode }` entries, up to 50 per category (`60`, `120`, `300` for Quest, `flow-60`, `flow-120`, `flow-300`, `daily`) |
+| `keyquest_profile` | Lifetime runs, best WPM, best combo, words typed, best score per category, characters and time typed (for "vs usual") |
 | `keyquest_daily` | Last daily date, streak, recent daily results and the day whose try was used |
 | `keyquest_player_name` | Name pre-filled when saving |
 | `keyquest_muted` | Sound on/off |
+| `keyquest_theme` | `light` or `dark`, once you have chosen |
 
 Reads are validated and every call degrades gracefully if storage is unavailable. **Export** (in the Scores dialog) writes everything to `keyquest-scores.json`; **Import** merges a file into this browser without overwriting anything, and rejects anything that is not a KeyQuest export. Scores saved before run lengths had separate boards stay under an **Older** tab.
 
@@ -357,8 +369,9 @@ Ideas that fit a static site:
 
 - Offline play via a service worker (installable PWA)
 - More passages and a language pack
-- Optional dark theme
 - Practice mode for a single category
+- Retype your slips for bonus points
+- Story chapters: each passage unlocks the next part of a story
 
 ---
 

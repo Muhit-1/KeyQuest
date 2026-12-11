@@ -23,6 +23,7 @@ export const makeStore = (overrides = {}) => {
   let spent = false;
   const store = createGameStore({
     passages: fixturePassages,
+    flowPassages: fixturePassages,
     seedFor: () => 'test-seed',
     today: () => '2026-12-10',
     now: () => time,

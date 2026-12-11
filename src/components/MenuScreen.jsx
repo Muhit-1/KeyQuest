@@ -17,6 +17,7 @@ const MenuScreen = ({
 }) => {
   const isDaily = mode === 'daily';
   const category = categoryOf({ mode, duration: selectedTime });
+  const note = { classic: TEXTS.NOTE_QUEST, flow: TEXTS.NOTE_FLOW, daily: TEXTS.NOTE_DAILY }[mode];
   const startLabel = !isDaily ? TEXTS.START_GAME_BUTTON : daily.used ? TEXTS.PRACTICE_BUTTON : TEXTS.START_DAILY_BUTTON;
 
   return (
@@ -42,8 +43,11 @@ const MenuScreen = ({
           <div className="controls__group">
             <span className="setup__k">{TEXTS.MODE_LABEL}</span>
             <div className="segs" role="group" aria-label={TEXTS.MODE_LABEL}>
-              <button type="button" className="seg" aria-pressed={!isDaily} onClick={() => onMode('classic')}>
-                {TEXTS.MODE_CLASSIC}
+              <button type="button" className="seg" aria-pressed={mode === 'classic'} onClick={() => onMode('classic')}>
+                {TEXTS.MODE_QUEST}
+              </button>
+              <button type="button" className="seg" aria-pressed={mode === 'flow'} onClick={() => onMode('flow')}>
+                {TEXTS.MODE_FLOW}
               </button>
               <button type="button" className="seg" aria-pressed={isDaily} onClick={() => onMode('daily')}>
                 <Icon name="calendar" size={15} /> {TEXTS.MODE_DAILY}
@@ -91,6 +95,8 @@ const MenuScreen = ({
             {startLabel}
           </Button>
         </div>
+
+        <p className="hint mode-note">{note}</p>
 
         <button type="button" className="link" onClick={onHowTo}>
           <Icon name="help" size={15} /> {TEXTS.HOW_TO_BUTTON}

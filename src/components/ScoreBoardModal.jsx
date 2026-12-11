@@ -3,7 +3,9 @@ import Modal from './Modal';
 import Button from './Button';
 import Icon from './Icon';
 import { getTopScores, exportData, importData, OLDER } from '../utils/leaderboard';
-import { CATEGORY_IDS, categoryLabel } from '../game/categories';
+import {
+  CATEGORY_IDS, DAILY, QUEST, FLOW, categoryOf, modeOfCategory, lengthOfCategory, lengthLabel
+} from '../game/categories';
 import { downloadBlob } from '../utils/share';
 import { TEXTS, GAME_CONFIG } from '../constants/texts';
 
@@ -14,6 +16,18 @@ const formatDate = (iso) => {
 };
 
 const load = (id) => getTopScores(GAME_CONFIG.LEADERBOARD_LIMIT, id).data;
+
+const MODES = [[QUEST, TEXTS.MODE_QUEST], [FLOW, TEXTS.MODE_FLOW], [DAILY, TEXTS.MODE_DAILY]];
+
+const Tabs = ({ label, tabs, current, onChoose }) => (
+  <div className="segs segs--board" role="group" aria-label={label}>
+    {tabs.map(([id, name]) => (
+      <button key={id} type="button" className="seg" aria-pressed={current === id} onClick={() => onChoose(id)}>
+        {name}
+      </button>
+    ))}
+  </div>
+);
 
 const ScoreBoardModal = ({ open, category = CATEGORY_IDS[0], onClose, notify }) => {
   const [tab, setTab] = useState(category);
@@ -34,7 +48,11 @@ const ScoreBoardModal = ({ open, category = CATEGORY_IDS[0], onClose, notify }) 
     setTab(id);
     setScores(load(id));
   };
-  const tabs = open && load(OLDER).length > 0 ? [...CATEGORY_IDS, OLDER] : CATEGORY_IDS;
+  const modes = open && load(OLDER).length > 0 ? [...MODES, [OLDER, 'Older']] : MODES;
+  const group = tab === OLDER ? OLDER : modeOfCategory(tab);
+  const timed = group === QUEST || group === FLOW;
+  const length = timed ? lengthOfCategory(tab) : GAME_CONFIG.INITIAL_TIME;
+  const chooseMode = (mode) => choose(mode === OLDER ? OLDER : categoryOf({ mode, duration: length }));
 
   const handleExport = () => {
     downloadBlob(new Blob([exportData()], { type: 'application/json' }), 'keyquest-scores.json');
@@ -68,13 +86,15 @@ const ScoreBoardModal = ({ open, category = CATEGORY_IDS[0], onClose, notify }) 
         </>
       )}
     >
-      <div className="segs segs--board" role="group" aria-label={TEXTS.RUN_LENGTH_LABEL}>
-        {tabs.map((id) => (
-          <button key={id} type="button" className="seg" aria-pressed={tab === id} onClick={() => choose(id)}>
-            {categoryLabel(id)}
-          </button>
-        ))}
-      </div>
+      <Tabs label={TEXTS.MODE_LABEL} tabs={modes} current={group} onChoose={chooseMode} />
+      {timed && (
+        <Tabs
+          label={TEXTS.RUN_LENGTH_LABEL}
+          tabs={GAME_CONFIG.TIME_PRESETS.map((seconds) => [seconds, lengthLabel(seconds)])}
+          current={length}
+          onChoose={(seconds) => choose(categoryOf({ mode: group, duration: seconds }))}
+        />
+      )}
 
       {scores.length > 0 ? (
         <ol className="rows">

@@ -29,7 +29,7 @@ Word.displayName = 'Word';
  * changes a character, it only turns the current one red.
  */
 const PassageDisplay = ({
-  round, pos = 0, hasError = false, streak = 0, multiplier = 1, wpm = 0, accuracy = 100, showHint = false
+  round, pos = 0, hasError = false, streak = 0, multiplier = 1, wpm = 0, accuracy = 100, capsWarning = false
 }) => {
   const bodyRef = useRef(null);
   const passage = round?.passage ?? '';
@@ -47,19 +47,16 @@ const PassageDisplay = ({
   }, [pos, passage]);
 
   const intoLevel = multiplier >= MAX_MULTIPLIER ? GAME_CONFIG.COMBO_STEP : streak % GAME_CONFIG.COMBO_STEP;
-  const percent = passage.length ? (pos / passage.length) * 100 : 0;
 
   return (
     <div className="passage-wrap">
+      {/* Sits on the card's edge, so it never takes up a line of its own */}
+      {capsWarning && <span className="passage__caps" role="status">{TEXTS.CAPS_WARNING}</span>}
       <div
         className={`passage${hasError ? ' passage--hurt' : ''}`}
         role="group"
         aria-label={`Type this passage: ${passage}. ${pos} of ${passage.length} characters typed.`}
       >
-        <div className="passage__hd">
-          <span className="chip">{round?.category}</span>
-          {showHint && <span className="passage__hint">{TEXTS.PASSAGE_HINT}</span>}
-        </div>
         <div className="passage__body" ref={bodyRef} aria-hidden="true">
           {words.map((word, index) => {
             const hasSpace = index < words.length - 1;
@@ -78,7 +75,6 @@ const PassageDisplay = ({
             );
           })}
         </div>
-        <div className="passage__bar" aria-hidden="true"><i style={{ width: `${percent}%` }} /></div>
       </div>
 
       <div className="meta-row">

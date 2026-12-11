@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Rail from './components/Rail';
 import MenuScreen from './components/MenuScreen';
 import PassageDisplay from './components/PassageDisplay';
+import FlowResultModal from './components/FlowResultModal';
 import Keyboard from './components/Keyboard';
 import RiddleModal from './components/RiddleModal';
 import PauseModal from './components/PauseModal';
@@ -14,6 +15,8 @@ import Announcer from './components/Announcer';
 import Footer from './components/Footer';
 import { StoreContext, useGameState } from './hooks/GameContext';
 import { useGameEffects, useGlobalShortcuts } from './hooks/useGameEffects';
+import { useCapsLock } from './hooks/useCapsLock';
+import { useTheme } from './hooks/useTheme';
 import { createGameStore } from './game/store';
 import { categoryOf } from './game/categories';
 import { PHASE } from './game/reducer';
@@ -26,6 +29,8 @@ import { GAME_CONFIG } from './constants/texts';
 
 const Game = ({ store }) => {
   const state = useGameState();
+  const capsLock = useCapsLock();
+  const [theme, toggleTheme] = useTheme();
 
   // Menu choices
   const [mode, setMode] = useState('classic');
@@ -47,8 +52,9 @@ const Game = ({ store }) => {
   const isMenu = phase === PHASE.MENU;
   const isPlaying = phase === PHASE.PLAYING;
   const isRiddle = phase === PHASE.RIDDLE;
+  const isReport = phase === PHASE.REPORT;
   const isOver = phase === PHASE.OVER;
-  const inRun = isPlaying || isRiddle;
+  const inRun = isPlaying || isRiddle || isReport;
 
   // Each new screen starts at the top (phones scroll when the board is tall)
   useEffect(() => { window.scrollTo(0, 0); }, [phase]);
@@ -76,6 +82,10 @@ const Game = ({ store }) => {
 
   const playAgain = useCallback(() => {
     store.start({ mode: state.mode, duration: state.duration });
+  }, [store, state.mode, state.duration]);
+
+  const repeatPassage = useCallback(() => {
+    store.start({ mode: state.mode, duration: state.duration, repeat: true });
   }, [store, state.mode, state.duration]);
 
   useGameEffects(store, phase, paused, announce);
@@ -115,6 +125,8 @@ const Game = ({ store }) => {
           scoredDaily={scoredDaily}
           muted={muted}
           onToggleMute={toggleMute}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onScores={() => setShowScores(true)}
           onHowTo={() => setShowHowTo(true)}
           onPause={() => store.pause()}
@@ -145,10 +157,10 @@ const Game = ({ store }) => {
               multiplier={mult}
               wpm={liveWpm}
               accuracy={liveAccuracy}
-              showHint={!state.clockOn && state.pos === 0}
+              capsWarning={capsLock}
             />
 
-            <Keyboard disabled={!isPlaying || paused} hintChar={hintChar} />
+            <Keyboard disabled={!isPlaying || paused} hintChar={hintChar} capsLock={capsLock} />
           </main>
         )}
 
@@ -159,6 +171,7 @@ const Game = ({ store }) => {
             saved={savedRunId === state.runId}
             onSave={() => setShowSave(true)}
             onPlayAgain={playAgain}
+            onRepeat={repeatPassage}
             onMenu={() => store.menu()}
             notify={notify}
           />
@@ -175,6 +188,13 @@ const Game = ({ store }) => {
         lives={state.lives}
         onAnswer={(index, peeked) => store.answer(index, peeked)}
         onContinue={() => store.next()}
+      />
+      <FlowResultModal
+        open={isReport}
+        report={state.report}
+        onRepeat={() => store.repeat()}
+        onNext={() => store.next()}
+        onEnd={() => store.end()}
       />
       <PauseModal
         open={isPlaying && paused}

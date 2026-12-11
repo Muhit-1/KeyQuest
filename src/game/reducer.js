@@ -3,13 +3,14 @@
  * storage or randomness: the store feeds it everything it needs, which is what
  * makes the whole game unit-testable.
  *
- * A round is one passage to type, then one question about it.
+ * A round is one passage to type. In Quest and Daily a question follows it; in
+ * Flow a short report follows, and the player repeats it or takes a new one.
  */
 import { GAME_CONFIG } from '../constants/texts';
 import { multiplierFor, calcWpm, calcAccuracy } from './scoring';
 import { isTypeable, keyId } from './charset';
 
-export const PHASE = { MENU: 'menu', PLAYING: 'playing', RIDDLE: 'riddle', OVER: 'over' };
+export const PHASE = { MENU: 'menu', PLAYING: 'playing', RIDDLE: 'riddle', REPORT: 'report', OVER: 'over' };
 export const END = { TIME: 'time', LIVES: 'lives', CLEARED: 'cleared', LEFT: 'left' };
 
 export const createInitialState = () => ({
@@ -46,6 +47,12 @@ export const createInitialState = () => ({
   riddlesMissed: 0,
   riddleResult: null,
 
+  passagesCleared: 0,
+  usual: { chars: 0, ms: 0 }, // typing from earlier runs, for "faster than usual"
+  mark: { chars: 0, correct: 0, wrong: 0, ms: 0 }, // totals when this passage began
+  slips: {}, // wrong keys on this passage, by the character that was expected
+  report: null, // Flow: how the last passage went
+
   endReason: null,
   result: null,
   records: null,
@@ -69,6 +76,8 @@ const finish = (state, reason) => {
     reason,
     score: state.score,
     wordsCleared: state.wordsCleared,
+    charsCleared: state.charsCleared,
+    passagesCleared: state.passagesCleared,
     wpm: calcWpm(state.charsCleared, activeMs),
     accuracy: calcAccuracy(state.correctKeys, state.wrongKeys),
     bestStreak: state.bestStreak,
@@ -79,6 +88,20 @@ const finish = (state, reason) => {
     activeMs
   };
   return emit({ ...state, phase: PHASE.OVER, paused: false, endReason: reason, result }, 'over', { reason });
+};
+
+/** How the passage just typed went, compared with how this player usually types. */
+const reportOn = (state) => {
+  const { mark, usual } = state;
+  const wpm = calcWpm(state.charsCleared - mark.chars, state.activeMs - mark.ms);
+  const usualWpm = calcWpm(usual.chars + mark.chars, usual.ms + mark.ms);
+  return {
+    wpm,
+    accuracy: calcAccuracy(state.correctKeys - mark.correct, state.wrongKeys - mark.wrong),
+    delta: wpm && usualWpm ? wpm - usualWpm : null,
+    bonus: state.passageClean ? GAME_CONFIG.POINTS_PERFECT_PASSAGE : 0,
+    slips: Object.entries(state.slips).sort((a, b) => b[1] - a[1]).slice(0, 3)
+  };
 };
 
 /** Called for the last character of a word (a space, or the end of the passage). */
@@ -103,11 +126,12 @@ const completeWord = (state, pos, key) => {
     hasError: false,
     wordClean: true,
     perfectPassages: state.perfectPassages + (perfect ? 1 : 0),
-    phase: roundDone ? PHASE.RIDDLE : PHASE.PLAYING,
+    passagesCleared: state.passagesCleared + (roundDone ? 1 : 0),
+    phase: !roundDone ? PHASE.PLAYING : state.mode === 'flow' ? PHASE.REPORT : PHASE.RIDDLE,
     riddleResult: null
   };
 
-  return emit(next, 'word', {
+  return emit(next.phase === PHASE.REPORT ? { ...next, report: reportOn(next) } : next, 'word', {
     key,
     points: wordPoints,
     bonus,
@@ -125,6 +149,8 @@ const handleKey = (state, rawKey) => {
   const text = state.round.passage;
   const target = text[state.pos];
   if (target === undefined || !isTypeable(rawKey)) return state;
+  // A space typed out of habit after the last passage must not count against the next
+  if (rawKey === ' ' && state.pos === 0 && !state.clockOn && target !== ' ') return state;
   const key = keyId(rawKey);
   const live = state.clockOn ? state : { ...state, clockOn: true };
 
@@ -147,7 +173,8 @@ const handleKey = (state, rawKey) => {
       streak: 0,
       wordClean: false,
       passageClean: false,
-      hasError: true
+      hasError: true,
+      slips: { ...state.slips, [target]: (state.slips[target] || 0) + 1 }
     },
     'miss',
     { key, hadCombo: state.streak > 1 }
@@ -187,12 +214,8 @@ const handleAnswer = (state, { index, answerMs, peeked }) => {
   );
 };
 
-const handleContinue = (state, next) => {
-  if (state.phase !== PHASE.RIDDLE || !state.riddleResult) return state;
-  if (state.riddleResult.livesLeft <= 0) return finish(state, END.LIVES);
-  if (!next) return finish(state, END.CLEARED);
-
-  return emit(
+const startPassage = (state, next) =>
+  emit(
     {
       ...state,
       phase: PHASE.PLAYING,
@@ -203,11 +226,26 @@ const handleContinue = (state, next) => {
       hasError: false,
       wordClean: true,
       passageClean: true,
-      riddleResult: null
+      riddleResult: null,
+      mark: { chars: state.charsCleared, correct: state.correctKeys, wrong: state.wrongKeys, ms: state.activeMs },
+      slips: {},
+      report: null
     },
     'round',
     { roundNo: state.roundNo + 1 }
   );
+
+const handleContinue = (state, next) => {
+  if (state.phase !== PHASE.RIDDLE || !state.riddleResult) return state;
+  if (state.riddleResult.livesLeft <= 0) return finish(state, END.LIVES);
+  if (!next) return finish(state, END.CLEARED);
+  return startPassage(state, next);
+};
+
+/** Flow: on from the report to a new passage. */
+const handleAdvance = (state, next) => {
+  if (state.phase !== PHASE.REPORT) return state;
+  return next ? startPassage(state, next) : finish(state, END.CLEARED);
 };
 
 export const reduce = (state, action) => {
@@ -224,6 +262,7 @@ export const reduce = (state, action) => {
           timeLeft: action.duration,
           day: action.day,
           practice: Boolean(action.practice),
+          usual: action.usual || { chars: 0, ms: 0 },
           round: action.round,
           roundNo: 1
         },
@@ -248,7 +287,7 @@ export const reduce = (state, action) => {
       return { ...state, practice: true };
 
     case 'END':
-      return state.phase === PHASE.PLAYING || state.phase === PHASE.RIDDLE ? finish(state, action.reason) : state;
+      return [PHASE.PLAYING, PHASE.RIDDLE, PHASE.REPORT].includes(state.phase) ? finish(state, action.reason) : state;
 
     case 'CLEAR_ERROR':
       return state.hasError ? { ...state, hasError: false } : state;
@@ -258,6 +297,12 @@ export const reduce = (state, action) => {
 
     case 'CONTINUE':
       return handleContinue(state, action.next);
+
+    case 'ADVANCE':
+      return handleAdvance(state, action.next);
+
+    case 'REPEAT':
+      return state.phase === PHASE.REPORT ? startPassage(state, state.round) : state;
 
     case 'PAUSE':
       return state.phase === PHASE.PLAYING && !state.paused ? emit({ ...state, paused: true }, 'pause') : state;

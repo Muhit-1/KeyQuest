@@ -2,14 +2,22 @@
 import { LINKS } from '../constants/texts';
 import { lengthLabel } from '../game/categories';
 
-const label = (result, dateKey) =>
-  result.mode === 'daily' ? `KeyQuest Daily ${dateKey}` : `KeyQuest ${lengthLabel(result.duration)} run`;
+const label = (result, dateKey) => {
+  if (result.mode === 'daily') return `KeyQuest Daily ${dateKey}`;
+  return `KeyQuest ${result.mode === 'flow' ? 'Flow ' : ''}${lengthLabel(result.duration)} run`;
+};
+
+/** Flow has no riddles; it counts passages instead. */
+const fourthStat = (result) =>
+  result.mode === 'flow'
+    ? ['Passages', String(result.passagesCleared)]
+    : ['Riddles', `${result.riddlesSolved}/${result.riddlesSolved + result.riddlesMissed}`];
 
 export const buildShareText = (result, dateKey, streak = 0) => {
   const lines = [
     label(result, dateKey),
     `${result.score.toLocaleString()} pts · ${result.wpm} WPM · ${result.accuracy}% accuracy`,
-    `Best combo ${result.bestStreak} · Riddles ${result.riddlesSolved}/${result.riddlesSolved + result.riddlesMissed}`
+    `Best combo ${result.bestStreak} · ${fourthStat(result).join(' ')}`
   ];
   if (result.mode === 'daily' && streak > 1) lines.push(`Daily streak: ${streak} days`);
   lines.push(LINKS.SITE_URL);
@@ -73,11 +81,12 @@ export const renderShareCard = async (result, dateKey, streak = 0) => {
   ctx.font = `600 26px ${mono}`;
   ctx.fillText('POINTS', 72, 408);
 
+  const [fourthName, fourthValue] = fourthStat(result);
   const stats = [
     ['WPM', String(result.wpm)],
     ['ACCURACY', `${result.accuracy}%`],
     ['BEST COMBO', String(result.bestStreak)],
-    ['RIDDLES', `${result.riddlesSolved}/${result.riddlesSolved + result.riddlesMissed}`]
+    [fourthName.toUpperCase(), fourthValue]
   ];
   stats.forEach(([name, value], i) => {
     const x = 72 + i * 270;

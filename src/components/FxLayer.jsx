@@ -62,14 +62,15 @@ const FxLayer = () => {
         const { x, y } = anchor();
         const list = [float(`+${event.points}${event.mult > 1 ? ` ×${event.mult}` : ''}`, event.flawless ? 'good' : 'plain', x, y - 6)];
         if (event.levelUp) list.push(float(`Combo ×${event.mult + 1}!`, 'hot', x, y - 52, 1300));
-        if (event.perfect) list.push(float(`Perfect passage +${event.bonus}`, 'hot', x, y - 90, 1500));
+        // Flow names the bonus in its result dialog
+        if (event.perfect && state.mode !== 'flow') list.push(float(`Perfect passage +${event.bonus}`, 'hot', x, y - 90, 1500));
         add(list);
       } else if (event.type === 'miss' && event.hadCombo) {
         const { x, y } = anchor();
         add([float('Combo lost', 'bad', x, y - 6, 900)]);
       } else if (event.type === 'riddle_result' && event.correct) {
         add(burst(window.innerWidth / 2, window.innerHeight * 0.4, event.quick ? 40 : 26));
-      } else if (event.type === 'round' && event.roundNo > 1) {
+      } else if (event.type === 'round' && event.roundNo > 1 && state.mode !== 'flow') {
         add([{ id: ++seq, kind: 'banner', text: `Round ${event.roundNo}`, life: 1500 }]);
       } else if (event.type === 'over' && state.records?.isNewBest) {
         add(burst(window.innerWidth / 2, window.innerHeight * 0.32, 56));

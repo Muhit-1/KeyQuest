@@ -1,7 +1,8 @@
 import React from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import App from './App';
+import { REPEAT_ARM_MS } from './components/OverScreen';
 
 const currentPassage = () => {
   const label = screen.getByRole('group', { name: /Type this passage/ }).getAttribute('aria-label');
@@ -26,7 +27,7 @@ describe('KeyQuest app', () => {
 
   it('lists the four steps on the start screen', () => {
     render(<App />);
-    ['Type the words', 'Crack the riddle', 'Chain your combo', 'Take it to the top'].forEach((title) => {
+    ['Type the words', 'Pick your style', 'Chain your combo', 'Take it to the top'].forEach((title) => {
       expect(screen.getByText(title)).toBeInTheDocument();
     });
   });
@@ -187,6 +188,106 @@ describe('KeyQuest app', () => {
     expect(screen.getByRole('button', { name: 'Restart' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Quit' }));
     expect(screen.getByRole('button', { name: /Practice daily/ })).toBeInTheDocument();
+  });
+
+  const startFlow = () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Flow' }));
+    startGame();
+  };
+  const press = (key) => act(() => { fireEvent.keyDown(window, { key }); });
+
+  it('Flow shows a report after a passage, with repeat and new passage buttons', () => {
+    render(<App />);
+    startFlow();
+    expect(screen.queryByRole('img', { name: /lives left/ })).not.toBeInTheDocument();
+    const first = currentPassage();
+    typePassage();
+    const report = screen.getByRole('dialog', { name: 'Passage clear' });
+    fireEvent.click(within(report).getByRole('button', { name: /Repeat passage/ }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(currentPassage()).toBe(first);
+    typePassage();
+    fireEvent.click(screen.getByRole('button', { name: /New passage/ }));
+    expect(currentPassage()).not.toBe(first);
+  });
+
+  it('Flow works from the keyboard: R repeats, Enter takes a new passage', () => {
+    render(<App />);
+    startFlow();
+    const first = currentPassage();
+    typePassage();
+    press(' ');
+    expect(screen.getByRole('dialog', { name: 'Passage clear' })).toBeInTheDocument();
+    press('r');
+    expect(currentPassage()).toBe(first);
+    typePassage();
+    press('Enter');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(currentPassage()).not.toBe(first);
+  });
+
+  it('the Flow end screen offers the same choice, ignoring keys still in flight', () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1000000);
+    render(<App />);
+    startFlow();
+    const first = currentPassage();
+    typePassage();
+    fireEvent.click(screen.getByRole('button', { name: 'End run' }));
+    expect(screen.getByRole('button', { name: /New passage/ })).toBeInTheDocument();
+    press('r');
+    expect(screen.queryByRole('group', { name: /Type this passage/ })).not.toBeInTheDocument();
+    clock.mockReturnValue(1000000 + REPEAT_ARM_MS);
+    press('r');
+    expect(currentPassage()).toBe(first);
+    clock.mockRestore();
+  });
+
+  it('shows no passage tag or clock hint', () => {
+    const { container } = render(<App />);
+    startGame();
+    expect(container.querySelector('.passage .chip')).toBeNull();
+    expect(screen.queryByText(/clock starts with your first key/i)).not.toBeInTheDocument();
+    typePassage();
+    expect(screen.getByRole('dialog', { name: /Riddle time/ })).not.toHaveTextContent(/Round riddle ·/);
+  });
+
+  it('has no progress bar under the passage', () => {
+    const { container } = render(<App />);
+    startGame();
+    expect(container.querySelector('.passage__bar')).toBeNull();
+  });
+
+  it('warns when Caps Lock is on and shows capitals on the keys', () => {
+    render(<App />);
+    startGame();
+    act(() => { fireEvent.keyDown(window, { key: 'CapsLock', modifierCapsLock: true }); });
+    expect(screen.getByText('Caps Lock is on')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Key Q' })).toHaveTextContent('Q');
+    act(() => { fireEvent.keyDown(window, { key: 'CapsLock', modifierCapsLock: false }); });
+    expect(screen.queryByText('Caps Lock is on')).not.toBeInTheDocument();
+  });
+
+  it('the on-screen Caps key stays on until pressed again', () => {
+    render(<App />);
+    startGame();
+    const caps = screen.getByRole('button', { name: 'Caps Lock' });
+    const q = screen.getByRole('button', { name: 'Key Q' });
+    fireEvent.pointerDown(caps);
+    fireEvent.pointerDown(q);
+    expect(caps).toHaveAttribute('aria-pressed', 'true');
+    expect(q).toHaveTextContent('Q');
+    fireEvent.pointerDown(caps);
+    expect(q).toHaveTextContent('q');
+  });
+
+  it('switches between light and dark and remembers it', () => {
+    render(<App />);
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    expect(localStorage.getItem('keyquest_theme')).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
   });
 
   it('quits back to the menu', () => {

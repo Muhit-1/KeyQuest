@@ -23,9 +23,9 @@ const Hearts = ({ lives }) => (
  * logo. Right: icon-only controls.
  */
 const Rail = ({
-  state, best, scoredDaily = false, muted, onToggleMute, onScores, onHowTo, onPause, onRestart, onQuit
+  state, best, scoredDaily = false, muted, onToggleMute, theme, onToggleTheme, onScores, onHowTo, onPause, onRestart, onQuit
 }) => {
-  const inRun = state.phase === PHASE.PLAYING || state.phase === PHASE.RIDDLE;
+  const inRun = state.phase !== PHASE.MENU && state.phase !== PHASE.OVER;
   const clockLow = state.phase === PHASE.PLAYING && state.timeLeft <= 10;
 
   return (
@@ -38,11 +38,16 @@ const Rail = ({
               <span className="stat__v clock__v" aria-label={`${state.timeLeft} seconds left`}>{formatClock(state.timeLeft)}</span>
             </div>
             <div className="stat__div" />
-            <div className="stat">
-              <span className="stat__k">{TEXTS.LIVES_LABEL}</span>
-              <Hearts lives={state.lives} />
-            </div>
-            <div className="stat__div" />
+            {/* Flow has no riddles, so nothing can cost a life */}
+            {state.mode !== 'flow' && (
+              <>
+                <div className="stat">
+                  <span className="stat__k">{TEXTS.LIVES_LABEL}</span>
+                  <Hearts lives={state.lives} />
+                </div>
+                <div className="stat__div" />
+              </>
+            )}
             <div className="stat">
               <span className="stat__k">{TEXTS.SCORE_LABEL}</span>
               <span className="stat__v">{state.score.toLocaleString()}</span>
@@ -81,6 +86,14 @@ const Rail = ({
         />
         {!inRun && (
           <>
+            <Button
+              variant="quiet"
+              size="sm"
+              iconOnly
+              icon={theme === 'dark' ? 'sun' : 'moon'}
+              label={theme === 'dark' ? TEXTS.LIGHT_BUTTON : TEXTS.DARK_BUTTON}
+              onClick={onToggleTheme}
+            />
             <Button variant="quiet" size="sm" iconOnly icon="help" label={TEXTS.HOW_TO_BUTTON} onClick={onHowTo} />
             <Button variant="ghost" size="sm" icon="trophy" onClick={onScores}>{TEXTS.SCORES_BUTTON}</Button>
           </>

@@ -449,6 +449,195 @@
     "options": ["Made tea for everyone","Closed the shop","Lowered the prices","Called for help"],
     "correctAnswer": 0,
     "why": "He made tea for everyone and sold lots of books."
+  },
+  {
+    "id": 51,
+    "category": "Quote",
+    "passage": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
+    "question": "What is a single man with a good fortune said to want?",
+    "options": ["A wife","A bigger house","A good friend","A title"],
+    "correctAnswer": 0,
+    "why": "The opening line of Pride and Prejudice says he must be in want of a wife."
+  },
+  {
+    "id": 52,
+    "category": "Quote",
+    "passage": "All children, except one, grow up. They soon know that they will grow up, and the way Wendy knew was this.",
+    "question": "How many children never grow up?",
+    "options": ["One","None","Two","Three"],
+    "correctAnswer": 0,
+    "why": "Peter Pan opens by saying all children grow up except one."
+  },
+  {
+    "id": 53,
+    "category": "Quote",
+    "passage": "'Would you tell me, please, which way I ought to go from here?' 'That depends a good deal on where you want to get to,' said the Cat.",
+    "question": "According to the Cat, what does the right way depend on?",
+    "options": ["Where you want to get to","The time of day","Who is asking","How fast you walk"],
+    "correctAnswer": 0,
+    "why": "In Alice's Adventures in Wonderland, the Cat says it depends on where you want to get to."
+  },
+  {
+    "id": 54,
+    "category": "Quote",
+    "passage": "How often have I said to you that when you have eliminated the impossible, whatever remains, however improbable, must be the truth?",
+    "question": "What must whatever remains be?",
+    "options": ["The truth","A mistake","A trick","A guess"],
+    "correctAnswer": 0,
+    "why": "Sherlock Holmes says this to Watson in The Sign of Four."
+  },
+  {
+    "id": 55,
+    "category": "Quote",
+    "passage": "Marley was dead: to begin with. There is no doubt whatever about that. The register of his burial was signed by the clergyman, the clerk, the undertaker, and the chief mourner. Scrooge signed it.",
+    "question": "Who did NOT sign the register?",
+    "options": ["The doctor","The clerk","The undertaker","The clergyman"],
+    "correctAnswer": 0,
+    "why": "A Christmas Carol names the clergyman, the clerk, the undertaker and the chief mourner. No doctor."
+  },
+  {
+    "id": 56,
+    "category": "Quote",
+    "passage": "No matter how dreary and gray our homes are, we people of flesh and blood would rather live there than in any other country, be it ever so beautiful. There is no place like home.",
+    "question": "How are the homes described?",
+    "options": ["Dreary and gray","Warm and bright","Small and cold","Old and noisy"],
+    "correctAnswer": 0,
+    "why": "Dorothy says this to the Scarecrow in The Wonderful Wizard of Oz."
+  },
+  {
+    "id": 57,
+    "category": "Quote",
+    "passage": "Therefore, since brevity is the soul of wit, and tediousness the limbs and outward flourishes, I will be brief.",
+    "question": "What does the speaker promise to be?",
+    "options": ["Brief","Honest","Funny","Brave"],
+    "correctAnswer": 0,
+    "why": "Polonius promises to be brief in Hamlet, and then keeps talking."
+  },
+  {
+    "id": 58,
+    "category": "Movie",
+    "passage": "Fans of the film Apollo Thirteen love to say: Houston, we have a problem. The real astronauts put it a little differently: Houston, we've had a problem.",
+    "question": "What did the real astronauts say?",
+    "options": ["We've had a problem","We have a problem","We got a problem","We see a problem"],
+    "correctAnswer": 0,
+    "why": "The real call used the words we have had, not we have."
+  },
+  {
+    "id": 59,
+    "category": "Movie",
+    "passage": "Many fans remember Darth Vader saying: Luke, I am your father. The line in the film actually begins: No, I am your father.",
+    "question": "Which word does the real line begin with?",
+    "options": ["No","Luke","Yes","Son"],
+    "correctAnswer": 0,
+    "why": "The line is a reply, so it starts with No."
+  },
+  {
+    "id": 60,
+    "category": "Movie",
+    "passage": "In Jaws, the police chief finally sees the shark up close, backs away slowly, and says: You're gonna need a bigger boat.",
+    "question": "What does the chief say they need?",
+    "options": ["A bigger boat","More bait","A new captain","A longer net"],
+    "correctAnswer": 0,
+    "why": "It is one of the best known lines in film."
+  },
+  {
+    "id": 61,
+    "category": "Movie",
+    "passage": "In The Wizard of Oz, Dorothy clicks her ruby slippers together to get home. In the original book, her magic shoes were not ruby at all. They were silver.",
+    "question": "What colour were the shoes in the book?",
+    "options": ["Silver","Ruby","Gold","Green"],
+    "correctAnswer": 0,
+    "why": "The film changed them to ruby to show off its colour."
+  },
+  {
+    "id": 62,
+    "category": "Movie",
+    "passage": "Casablanca is famous for the line: Play it again, Sam. Nobody in the film says it. The closest line is: Play it, Sam. Play 'As Time Goes By.'",
+    "question": "Which word is missing from the real line?",
+    "options": ["Again","Play","Sam","It"],
+    "correctAnswer": 0,
+    "why": "The film never says again in that line."
+  },
+  {
+    "id": 63,
+    "category": "Movie",
+    "passage": "In Toy Story, Woody tells Buzz that he is not really flying, only falling with style. By the end of the film, Buzz borrows those words himself.",
+    "question": "What does Woody say Buzz is really doing?",
+    "options": ["Falling with style","Floating on air","Gliding for fun","Jumping very high"],
+    "correctAnswer": 0,
+    "why": "Woody calls it falling with style."
+  },
+  {
+    "id": 64,
+    "category": "Movie",
+    "passage": "In The Lion King, Mufasa appears in the clouds and tells Simba: Remember who you are. Those words send the runaway prince home to face his uncle.",
+    "question": "Who does Simba go home to face?",
+    "options": ["His uncle","His brother","His father","A hunter"],
+    "correctAnswer": 0,
+    "why": "Simba goes back to face his uncle, Scar."
+  },
+  {
+    "id": 65,
+    "category": "Puzzle",
+    "passage": "I have cities but no houses, mountains but no trees, and rivers but no fish. You can fold me into your pocket, and I never get wet.",
+    "question": "What am I?",
+    "options": ["A map","A cloud","A mirror","A coin"],
+    "correctAnswer": 0,
+    "why": "A map shows cities, mountains and rivers, but only as drawings."
+  },
+  {
+    "id": 66,
+    "category": "Puzzle",
+    "passage": "The more of me you take, the more you leave behind. I follow you across the sand, and then the tide wipes me away.",
+    "question": "What am I?",
+    "options": ["Footsteps","Shadows","Seashells","Secrets"],
+    "correctAnswer": 0,
+    "why": "Every step you take leaves one behind."
+  },
+  {
+    "id": 67,
+    "category": "Puzzle",
+    "passage": "A rooster sits on the very top of a barn roof. One side faces north and the other faces south. A strong wind blows from the north, and the rooster lays an egg.",
+    "question": "Which way does the egg roll?",
+    "options": ["Neither, roosters lay no eggs","To the south","To the north","It stays on the ridge"],
+    "correctAnswer": 0,
+    "why": "Only hens lay eggs."
+  },
+  {
+    "id": 68,
+    "category": "Puzzle",
+    "passage": "You are running in a race. Near the finish line, you pass the runner who is in second place, and you stay ahead of them until the end.",
+    "question": "What place do you finish in?",
+    "options": ["Second","First","Third","Last"],
+    "correctAnswer": 0,
+    "why": "You take their place, which was second."
+  },
+  {
+    "id": 69,
+    "category": "Puzzle",
+    "passage": "Emma's father has three daughters. The first is named April, and the second is named May.",
+    "question": "What is the third daughter called?",
+    "options": ["Emma","June","March","July"],
+    "correctAnswer": 0,
+    "why": "The passage begins with Emma's father, so Emma is the third."
+  },
+  {
+    "id": 70,
+    "category": "Puzzle",
+    "passage": "A water lily in a pond doubles in size every day. On the thirtieth day, it covers the whole pond.",
+    "question": "When did it cover half the pond?",
+    "options": ["Day twenty-nine","Day fifteen","Day ten","Day sixteen"],
+    "correctAnswer": 0,
+    "why": "It doubles daily, so one day before full it was half."
+  },
+  {
+    "id": 71,
+    "category": "Puzzle",
+    "passage": "A very short man lives on the tenth floor. He rides the lift all the way down each morning, but coming home he gets out at the seventh floor and walks, unless he is carrying an umbrella.",
+    "question": "Why does the umbrella matter?",
+    "options": ["It helps him reach the button","It keeps him dry inside","It opens a hidden door","It stops the lift shaking"],
+    "correctAnswer": 0,
+    "why": "He cannot reach the button for ten, but his umbrella can."
   }
-  ]
+]
 }
